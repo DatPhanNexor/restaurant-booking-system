@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Restaurant Booking System">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1689D8"/>
+      <stop offset="100%" stop-color="#62C6F5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sky)"/>
+  <!-- Plate -->
+  <circle cx="32" cy="34" r="15" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <circle cx="32" cy="34" r="9" fill="none" stroke="#DDF4FF" stroke-width="1.8"/>
+  <!-- Fork (left) -->
+  <path d="M13 18v11c0 2.5 1.8 4 3.5 4v13M10.5 18v8M15.5 18v8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Spoon (right) -->
+  <path d="M51 31v15" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="51" cy="23.5" rx="3.4" ry="5.5" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+</svg>

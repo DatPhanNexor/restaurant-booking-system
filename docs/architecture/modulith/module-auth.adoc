@@ -1,0 +1,11 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.auth`
+|Spring components
+|_Services_
+
+* `c.r.b.a.AuthService`
+|Aggregate roots
+|* `c.r.b.a.User`
+|===

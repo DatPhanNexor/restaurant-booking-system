@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="siteHeader">
+    <!-- Top Utility Bar: Demo Location/Hours + VI|EN + Light/Dark/System -->
+    <div class="site-topbar">
+        <div class="container topbar-inner">
+            <div class="topbar-meta">
+                <span class="topbar-meta-item">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    <span th:text="#{app.location.demo}">TP. Hồ Chí Minh, Việt Nam</span>
+                </span>
+                <span class="topbar-meta-item">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span th:text="${#temporals.format(restaurant.openingTime, 'HH:mm') + ' – ' + #temporals.format(restaurant.closingTime, 'HH:mm')}">10:00 – 22:00</span>
+                </span>
+            </div>
+
+            <div class="topbar-controls">
+                <!-- 3D Motion Toggle (visible on the 5 major public scene pages) -->
+                <button th:if="${pageScene != null}"
+                        type="button"
+                        class="topbar-3d-toggle"
+                        data-scene-toggle
+                        data-testid="scene-3d-toggle"
+                        aria-pressed="false"
+                        th:attr="data-label-pause=#{home.hero.3d_pause},data-label-play=#{home.hero.3d_play},aria-label=#{home.hero.3d_pause}"
+                        hidden>
+                    <span aria-hidden="true">&#9672;</span>
+                    <span data-toggle-text th:text="#{home.hero.3d_pause}">Tạm dừng 3D</span>
+                </button>
+
+                <!-- VI | EN Segmented Control -->
+                <div class="segmented-control" role="group" th:aria-label="#{nav.lang_label}" data-testid="lang-switcher">
+                    <a th:href="@{/locale(lang='vi', returnUrl=${currentReturnUrl})}"
+                       class="seg-btn"
+                       th:classappend="${currentLang == 'vi'} ? ' is-active'"
+                       th:attr="aria-current=${currentLang == 'vi' ? 'true' : null}"
+                       hreflang="vi"
+                       data-testid="lang-vi">VI</a>
+                    <a th:href="@{/locale(lang='en', returnUrl=${currentReturnUrl})}"
+                       class="seg-btn"
+                       th:classappend="${currentLang == 'en'} ? ' is-active'"
+                       th:attr="aria-current=${currentLang == 'en' ? 'true' : null}"
+                       hreflang="en"
+                       data-testid="lang-en">EN</a>
+                </div>
+
+                <!-- Light / Dark / System Segmented Switcher -->
+                <div class="segmented-control" role="radiogroup" th:aria-label="#{nav.theme_label}" data-testid="theme-switcher">
+                    <button type="button" class="seg-btn" role="radio" aria-checked="false"
+                            data-theme-choice="light" data-testid="theme-light"
+                            th:aria-label="#{theme.light}" th:title="#{theme.light}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="seg-btn" role="radio" aria-checked="false"
+                            data-theme-choice="dark" data-testid="theme-dark"
+                            th:aria-label="#{theme.dark}" th:title="#{theme.dark}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="seg-btn is-active" role="radio" aria-checked="true"
+                            data-theme-choice="system" data-testid="theme-system"
+                            th:aria-label="#{theme.system}" th:title="#{theme.system}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Sticky Navigation Bar -->
+    <div class="site-header">
+        <div class="container header-inner">
+            <a th:href="@{/}" class="brand-link" th:aria-label="#{app.name}" data-testid="brand-logo">
+                <img th:src="@{/images/favicon.svg}" alt="Plate, fork and spoon restaurant icon" class="brand-icon" width="38" height="38">
+                <span>
+                    <span class="brand-title" th:text="#{app.brand.short}">Đặt bàn nhà hàng</span>
+                    <span class="brand-sub" th:text="#{app.brand.sub}">Restaurant Booking System</span>
+                </span>
+            </a>
+
+            <button type="button"
+                    class="nav-toggle"
+                    data-nav-toggle
+                    th:aria-label="#{nav.menu_toggle}"
+                    aria-expanded="false">
+                &#9776;
+            </button>
+
+            <nav class="nav-menu" data-nav-menu aria-label="Main navigation">
+                <div class="nav-links">
+                    <a th:href="@{/}" class="nav-link" th:classappend="${currentPath == '/'} ? ' is-active'" th:text="#{nav.home}">Trang chủ</a>
+                    <a th:href="@{/menu}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/menu')} ? ' is-active'"
+                       data-testid="nav-menu" th:text="#{nav.menu}">Thực đơn</a>
+                    <a th:href="@{/tables}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/tables') or #strings.startsWith(currentPath, '/availability')} ? ' is-active'"
+                       data-testid="nav-tables" th:text="#{nav.tables}">Bàn ăn</a>
+                    <a th:href="@{/about}" class="nav-link"
+                       th:classappend="${currentPath == '/about'} ? ' is-active'"
+                       data-testid="nav-about" th:text="#{nav.about}">Giới thiệu</a>
+
+                    <a th:href="@{/cart}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/cart')} ? ' is-active'"
+                       data-testid="nav-cart">
+                        <span th:text="#{nav.cart}">Giỏ món</span>
+                        <span class="nav-badge" th:if="${cartItemCount > 0}"
+                              th:text="${cartItemCount}" data-testid="cart-badge">0</span>
+                    </a>
+
+                    <a sec:authorize="isAuthenticated()" th:href="@{/reservations/history}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/reservations/history')} ? ' is-active'"
+                       data-testid="nav-reservations-history" th:text="#{nav.reservations}">Lịch bàn</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/orders/history}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/orders')} ? ' is-active'"
+                       data-testid="nav-orders-history" th:text="#{nav.orders}">Đơn món</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/payments}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/payments')} ? ' is-active'"
+                       data-testid="nav-payments" th:text="#{nav.payments}">Thanh toán</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/notifications}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/notifications')} ? ' is-active'"
+                       data-testid="nav-notifications">
+                        <span th:text="#{nav.notifications}">Thông báo</span>
+                        <span class="nav-badge" th:if="${unreadNotificationCount > 0}"
+                              th:text="${unreadNotificationCount}" data-testid="unread-badge">0</span>
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link"
+                       th:classappend="${#strings.startsWith(currentPath, '/admin')} ? ' is-active'"
+                       data-testid="nav-admin" th:text="#{nav.admin}">Quản trị</a>
+                </div>
+
+                <div class="nav-actions">
+                    <a th:href="@{/reservations/new}" class="btn btn-primary btn-sm" data-testid="nav-book-now" th:text="#{nav.book_now}">Đặt bàn</a>
+
+                    <th:block sec:authorize="isAnonymous()">
+                        <a th:href="@{/login}" class="btn btn-outline btn-sm" data-testid="nav-login" th:text="#{nav.login}">Đăng nhập</a>
+                        <a th:href="@{/register}" class="btn btn-secondary btn-sm" data-testid="nav-register" th:text="#{nav.register}">Đăng ký</a>
+                    </th:block>
+
+                    <th:block sec:authorize="isAuthenticated()">
+                        <a th:href="@{/profile}" class="nav-link nav-user-chip"
+                           th:classappend="${currentPath == '/profile'} ? ' is-active'"
+                           data-testid="nav-profile"
+                           th:title="${currentUser != null ? currentUser.fullName : #authentication.name}"
+                           th:text="${currentUser != null ? currentUser.fullName : #authentication.name}">Tài khoản</a>
+                        <form th:action="@{/logout}" method="post" class="inline-form">
+                            <button type="submit" class="btn btn-outline btn-sm" data-testid="nav-logout" th:text="#{nav.logout}">Đăng xuất</button>
+                        </form>
+                    </th:block>
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>
+</body>
+</html>

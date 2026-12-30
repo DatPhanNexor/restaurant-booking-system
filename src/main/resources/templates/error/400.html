@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{error.400.title}">400</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="empty-state">
+                <span class="section-eyebrow">HTTP 400</span>
+                <h1 th:text="#{error.400.heading}">Dữ liệu yêu cầu chưa hợp lệ</h1>
+                <p th:text="${errorDetail != null ? errorDetail : #messages.msg('error.400.desc')}">Vui lòng kiểm tra lại thông tin.</p>
+                <a th:href="@{/}" class="btn btn-primary" th:text="#{error.back_home}">Về trang chủ</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

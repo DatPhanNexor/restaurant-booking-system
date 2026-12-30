@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${table.name}">Chi tiết bàn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <p><a th:href="@{/tables}">&larr; <span th:text="#{common.back}">Quay lại</span></a></p>
+
+            <div class="card">
+                <div class="split-feature-layout">
+                    <div class="split-feature-media">
+                        <img th:src="@{${table.imageUrl}}" th:alt="${table.name}" width="640" height="480">
+                        <span class="card-tag" th:text="${table.zone.getLocalizedName(#locale)}">Khu vực</span>
+                    </div>
+
+                    <div class="split-feature-content">
+                        <div>
+                            <span class="badge" th:classappend="${table.active} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${table.active} ? #{common.active} : #{common.inactive}">Đang hoạt động</span>
+                        </div>
+
+                        <h1 class="section-title mt-1" th:text="${table.name}">Tên bàn</h1>
+                        <p class="card-text mt-1" th:text="${table.description}">Mô tả chi tiết bàn.</p>
+
+                        <div class="detail-list">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.table}">Mã bàn</div>
+                                <div class="detail-item-value" th:text="${table.tableCode}">W01</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{home.search.guests}">Sức chứa</div>
+                                <div class="detail-item-value" th:text="#{tables.capacity(${table.capacity})}">4 khách</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{home.search.zone}">Khu vực</div>
+                                <div class="detail-item-value" th:text="${table.zone.getLocalizedName(#locale)}">Cạnh cửa sổ</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{about.detail.duration}">Thời lượng</div>
+                                <div class="detail-item-value" th:text="#{home.hero.badge.duration(${restaurant.reservationDurationMinutes})}">90 phút</div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions mt-2" th:if="${table.active}">
+                            <a th:href="@{/reservations/new(tableId=${table.id},date=${defaultDate},startTime=${#temporals.format(defaultTime, 'HH:mm')},guestCount=${defaultGuests})}"
+                               class="btn btn-primary" data-testid="detail-book-btn" th:text="#{tables.book_this}">Đặt bàn này</a>
+                            <a th:href="@{/tables}" class="btn btn-outline" th:text="#{common.back}">Quay lại</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

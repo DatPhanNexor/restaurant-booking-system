@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ảnh minh họa món ăn">
+  <rect width="800" height="600" fill="#EBF7FF"/>
+  <circle cx="400" cy="300" r="150" fill="#FFFFFF" stroke="#BFE4FA" stroke-width="10"/>
+  <circle cx="400" cy="300" r="105" fill="none" stroke="#62C6F5" stroke-width="5" stroke-dasharray="10 8"/>
+  <path d="M210 185v95c0 22 14 34 28 34v105M188 185v72M232 185v72" fill="none" stroke="#1689D8" stroke-width="12" stroke-linecap="round"/>
+  <path d="M585 285v134" fill="none" stroke="#1689D8" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="585" cy="228" rx="28" ry="48" fill="none" stroke="#1689D8" stroke-width="12"/>
+</svg>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="adminSubNav" class="admin-subnav" aria-label="Admin navigation" data-testid="admin-subnav">
+    <a th:href="@{/admin}"
+       class="admin-subnav-link"
+       th:classappend="${currentPath == '/admin'} ? ' is-active'"
+       data-testid="admin-nav-dashboard"
+       th:text="#{admin.nav.dashboard}">Tổng quan</a>
+    <a th:href="@{/admin/reservations}"
+       class="admin-subnav-link"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/reservations')} ? ' is-active'"
+       data-testid="admin-nav-reservations"
+       th:text="#{admin.nav.reservations}">Đặt bàn</a>
+    <a th:href="@{/admin/orders}"
+       class="admin-subnav-link"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/orders')} ? ' is-active'"
+       data-testid="admin-nav-orders"
+       th:text="#{admin.nav.orders}">Đơn món</a>
+    <a th:href="@{/admin/payments}"
+       class="admin-subnav-link"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/payments')} ? ' is-active'"
+       data-testid="admin-nav-payments"
+       th:text="#{admin.nav.payments}">Thanh toán</a>
+    <a th:href="@{/admin/menu}"
+       class="admin-subnav-link"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/menu')} ? ' is-active'"
+       data-testid="admin-nav-menu"
+       th:text="#{admin.nav.menu}">Thực đơn</a>
+    <a th:href="@{/admin/tables}"
+       class="admin-subnav-link"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/tables')} ? ' is-active'"
+       data-testid="admin-nav-tables"
+       th:text="#{admin.nav.tables}">Bàn ăn</a>
+</nav>
+</body>
+</html>

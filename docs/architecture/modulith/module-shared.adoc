@@ -1,0 +1,19 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.shared`
+|Spring components
+|_Controllers_
+
+* `c.r.b.s.web.ErrorPageController`
+* `c.r.b.s.web.LocaleSwitchController` -- Safe language switcher supporting VI and EN with strict open-redirect protection.
+
+_Others_
+
+* `c.r.b.s.config.I18nConfig` -- Internationalization configuration supporting Vietnamese (default) and English via persistent cookie.
+* `c.r.b.s.config.SecurityConfig`
+* `c.r.b.s.config.TimeConfig`
+* `c.r.b.s.exception.GlobalExceptionHandler`
+* `c.r.b.s.util.FormatHelper` -- Locale-aware display formatter for VND currency (without currency conversion) and dates/times.
+* `c.r.b.s.web.GlobalModelAdvice`
+|===

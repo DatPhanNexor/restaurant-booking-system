@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${isEdit ? 'Sửa danh mục món' : 'Thêm danh mục món'}">Danh mục món</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="auth-shell card" style="max-width: 600px;">
+                <div class="card-body">
+                    <span class="section-eyebrow">Quản trị thực đơn</span>
+                    <h1 class="section-title" th:text="${isEdit ? 'Cập nhật danh mục món' : 'Thêm danh mục món mới'}">Thêm danh mục</h1>
+
+                    <form th:action="${isEdit} ? @{/admin/menu/categories/{id}(id=${categoryId})} : @{/admin/menu/categories}"
+                          th:object="${categoryForm}" method="post" class="form-stack mt-2" data-loading-submit>
+                        <div class="form-group">
+                            <label for="name" class="form-label">Tên danh mục</label>
+                            <input id="name" type="text" th:field="*{name}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="displayOrder" class="form-label">Thứ tự hiển thị</label>
+                            <input id="displayOrder" type="number" th:field="*{displayOrder}" class="form-control" min="1" max="999" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description" class="form-label">Mô tả danh mục</label>
+                            <textarea id="description" th:field="*{description}" class="form-textarea" required></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                            <input type="checkbox" th:field="*{active}">
+                            Hiển thị danh mục trên thực đơn công khai
+                        </label>
+
+                        <div class="card-actions mt-1">
+                            <button type="submit" class="btn btn-primary" data-loading-text="Đang lưu...">Lưu danh mục</button>
+                            <a th:href="@{/admin/menu}" class="btn btn-outline">Hủy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

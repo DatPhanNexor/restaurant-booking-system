@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{menu.title}">Thực đơn món ăn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{menu.eyebrow}">Thực đơn minh họa (VNĐ)</span>
+                    <h1 class="section-title" th:text="#{menu.heading}">Khám phá thực đơn nhà hàng</h1>
+                    <p class="section-subtitle" th:text="#{menu.subtitle}">
+                        Lọc theo 6 danh mục hoặc tìm kiếm món ăn yêu thích. Thêm vào giỏ hàng để đặt trước gắn với lịch đặt bàn.
+                    </p>
+                </div>
+                <a th:href="@{/cart}" class="btn btn-primary" data-testid="menu-go-cart">
+                    <span th:text="#{nav.cart}">Giỏ món</span> (<span th:text="${cartItemCount}">0</span>)
+                </a>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="filter-pills" data-testid="menu-category-pills">
+                <a th:href="@{/menu(q=${keyword})}" class="filter-pill"
+                   th:classappend="${selectedCategoryId == null} ? ' is-active'"
+                   data-testid="cat-pill-all" th:text="#{menu.all_categories}">Tất cả danh mục</a>
+                <a th:each="cat : ${categories}"
+                   th:href="@{/menu(categoryId=${cat.id}, q=${keyword})}"
+                   class="filter-pill"
+                   th:classappend="${selectedCategoryId != null and selectedCategoryId == cat.id} ? ' is-active'"
+                   th:text="${cat.getLocalizedName(#locale)}"
+                   th:attr="data-testid=${'cat-pill-' + cat.id}">Khai vị</a>
+            </div>
+
+            <!-- Keyword Search Panel -->
+            <div class="search-panel" style="margin-top: 0; margin-bottom: 1.75rem;">
+                <form th:action="@{/menu}" method="get" class="menu-search-bar" data-testid="menu-search-form">
+                    <div class="form-group">
+                        <label for="menu-q" class="form-label" th:text="#{common.search}">Tìm kiếm</label>
+                        <input id="menu-q" type="search" name="q" class="form-control"
+                               th:value="${keyword}" th:placeholder="#{menu.search_placeholder}"
+                               data-testid="menu-search-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="menu-category" class="form-label" th:text="#{common.filter}">Danh mục</label>
+                        <select id="menu-category" name="categoryId" class="form-select">
+                            <option value="" th:text="#{menu.all_categories}">Tất cả danh mục</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.getLocalizedName(#locale)}"
+                                    th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">Khai vị</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" data-testid="menu-search-submit" th:text="#{common.search}">Tìm kiếm</button>
+                </form>
+            </div>
+
+            <div class="alert alert-info" th:if="${hasFilter}" data-testid="menu-filter-summary">
+                <span>
+                    <strong th:text="${#lists.size(items)}">0</strong> <span th:text="#{common.items_unit}">món</span>.
+                    <a th:href="@{/menu}" style="margin-left: 0.5rem; font-weight: 700;" th:text="#{common.reset}">Đặt lại</a>
+                </span>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid-3" th:if="${!#lists.isEmpty(items)}" data-testid="menu-grid">
+                <article class="card card-hover" data-tilt th:each="dish : ${items}" th:attr="data-menu-item-id=${dish.id}">
+                    <div class="card-media">
+                        <img th:src="@{${dish.imagePath}}" th:alt="${dish.getLocalizedName(#locale)}" loading="lazy" width="480" height="360">
+                        <span class="card-tag" th:text="${dish.category.getLocalizedName(#locale)}">Khai vị</span>
+                        <span class="card-tag-featured" th:if="${dish.featured and dish.available}" th:text="#{home.featured.badge}">Nổi bật</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                            <h2 class="card-title" th:text="${dish.getLocalizedName(#locale)}">Tên món</h2>
+                            <span class="badge" th:classappend="${dish.available} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${dish.available} ? #{common.available} : #{common.unavailable}">Còn món</span>
+                        </div>
+
+                        <div class="price-tag">
+                            <span th:text="${@fmt.vnd(dish.price, #locale)}">65.000 ₫</span>
+                        </div>
+
+                        <p class="card-text" th:text="${dish.getLocalizedDescription(#locale)}">Mô tả món ăn.</p>
+
+                        <div class="card-actions">
+                            <a th:href="@{/menu/{id}(id=${dish.id})}" class="btn btn-outline btn-sm"
+                               th:attr="data-testid=${'menu-detail-' + dish.id}" th:text="#{common.detail}">Chi tiết</a>
+
+                            <form th:if="${dish.orderable}" th:action="@{/cart/add}" method="post" class="inline-form">
+                                <input type="hidden" name="menuItemId" th:value="${dish.id}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="redirectTo" value="/menu">
+                                <button type="submit" class="btn btn-primary btn-sm"
+                                        th:attr="data-testid=${'add-to-cart-' + dish.id}" th:text="#{common.add_cart}">+ Thêm vào giỏ</button>
+                            </form>
+
+                            <button th:if="${!dish.orderable}" type="button" class="btn btn-outline btn-sm" disabled
+                                    th:text="#{common.unavailable}">Tạm hết</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Empty Search State -->
+            <div class="empty-state" th:if="${#lists.isEmpty(items)}" data-testid="menu-empty-state">
+                <h3 th:text="#{menu.empty.title}">Không tìm thấy món ăn phù hợp</h3>
+                <p th:text="#{menu.empty.desc}">Thử thay đổi từ khóa tìm kiếm hoặc chọn lại danh mục thực đơn.</p>
+                <a th:href="@{/menu}" class="btn btn-primary" th:text="#{home.featured.all}">Xem toàn bộ thực đơn</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:with="pageScene=${currentPath == '/' ? 'home' : (#strings.startsWith(currentPath, '/menu') ? 'menu' : ((#strings.startsWith(currentPath, '/tables') or #strings.startsWith(currentPath, '/availability')) ? 'tables' : (currentPath == '/about' ? 'about' : (#strings.startsWith(currentPath, '/cart') ? 'cart' : null))))}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE | Restaurant Booking System" th:text="#{app.name}">Restaurant Booking System</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('rbs-theme') || 'system';
+                var mode = (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+                document.documentElement.setAttribute('data-theme', resolved);
+                document.documentElement.setAttribute('data-theme-mode', mode);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.documentElement.setAttribute('data-theme-mode', 'system');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body th:classappend="${#strings.startsWith(currentPath, '/admin')} ? ' is-admin-view'">
+    <!-- Full-Page 3D Scene Stage (Distinct scene for Home, Menu, Tables, About, Cart only) -->
+    <div th:if="${pageScene != null}"
+         class="page-3d-backdrop"
+         th:classappend="${' is-scene-' + pageScene}"
+         data-scene-host
+         th:attr="data-page-scene=${pageScene}"
+         data-scene-state="initializing"
+         aria-hidden="true"></div>
+
+    <header th:replace="~{fragments/header :: siteHeader}"></header>
+
+    <main>
+        <div class="container">
+            <div th:replace="~{fragments/alerts :: flashAlerts}"></div>
+        </div>
+        <div data-page-enter layout:fragment="content"></div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: siteFooter}"></footer>
+
+    <!-- Core application scripts (local only, zero CDN dependency) -->
+    <script th:src="@{/js/core/theme.js}" defer></script>
+    <script th:src="@{/js/components/nav-and-forms.js}" defer></script>
+
+    <!-- Local GSAP motion enabled on public & customer views only (excluded from /admin/**) -->
+    <th:block th:if="${!#strings.startsWith(currentPath, '/admin')}">
+        <script th:src="@{/vendor/gsap/gsap.min.js}" defer></script>
+        <script th:src="@{/vendor/gsap/ScrollTrigger.min.js}" defer></script>
+        <script th:src="@{/js/animations/ui-motion.js}" defer></script>
+    </th:block>
+
+    <!-- Shared Three.js 0.188.0 Scene Engine (loaded strictly on the 5 major public pages) -->
+    <script th:if="${pageScene != null}" type="module" th:src="@{/js/animations/scene-manager.js}"></script>
+
+    <th:block layout:fragment="pageScripts"></th:block>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{home.title}">Trang chủ</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Hero Section with Cinematic Automatic 6-Photo Slideshow -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-grid">
+                <div data-hero-animate>
+                    <span class="section-eyebrow" th:text="#{home.eyebrow}">Đặt bàn trực tuyến &amp; Đặt món · TP. Hồ Chí Minh</span>
+                    <h1 class="hero-title">
+                        <span th:text="#{home.hero.title.accent}">Hệ thống đặt bàn nhà hàng</span>
+                        <th:block th:text="' ' + #{home.hero.title.suffix}"> trực tuyến</th:block>
+                    </h1>
+                    <p class="hero-lead" th:text="#{home.hero.lead}">
+                        Kiểm tra bàn trống theo khung giờ, đặt chỗ nhanh chóng, chọn trước thực đơn và theo dõi trạng thái thanh toán tiện lợi.
+                    </p>
+                    <div class="hero-cta-row">
+                        <a th:href="@{/reservations/new}" class="btn btn-primary" data-testid="hero-book-btn" th:text="#{home.cta.book}">
+                            Đặt bàn ngay
+                        </a>
+                        <a th:href="@{/menu}" class="btn btn-secondary" data-testid="hero-menu-btn" th:text="#{home.cta.menu}">
+                            Khám phá thực đơn
+                        </a>
+                        <a th:href="@{/tables}" class="btn btn-outline" data-testid="hero-tables-btn" th:text="#{home.cta.tables}">
+                            Xem danh sách bàn
+                        </a>
+                    </div>
+                    <div class="hero-meta-strip">
+                        <span><th:block th:text="#{home.meta.hours}">Giờ mở cửa:</th:block>
+                            <strong th:text="${#temporals.format(restaurant.openingTime, 'HH:mm') + ' – ' + #temporals.format(restaurant.closingTime, 'HH:mm')}">10:00 – 22:00</strong>
+                        </span>
+                        <span><th:block th:text="#{home.meta.location}">Địa điểm:</th:block>
+                            <strong th:text="#{app.location.demo}">TP. Hồ Chí Minh, Việt Nam</strong>
+                        </span>
+                        <span><th:block th:text="#{home.meta.hotline}">Hotline:</th:block>
+                            <strong th:text="#{app.phone.demo}">0000 000 000</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="hero-slideshow"
+                     data-hero-animate
+                     data-hero-slider
+                     data-interval-ms="5500"
+                     data-active-slide="0"
+                     data-testid="hero-slideshow"
+                     tabindex="0"
+                     role="region"
+                     aria-roledescription="carousel"
+                     th:aria-label="#{home.slideshow.aria}">
+                    <div class="hero-slides-track">
+                        <div class="hero-slide is-active" data-hero-slide aria-hidden="false"
+                             th:attr="data-caption=#{home.slideshow.slide1}">
+                            <img th:src="@{/images/restaurant/hero.jpg}" width="960" height="660" fetchpriority="high"
+                                 th:alt="#{home.slideshow.slide1}">
+                        </div>
+                        <div class="hero-slide" data-hero-slide aria-hidden="true"
+                             th:attr="data-caption=#{home.slideshow.slide2}">
+                            <img th:src="@{/images/dining-areas/main-hall.jpg}" width="960" height="660"
+                                 th:alt="#{home.slideshow.slide2}">
+                        </div>
+                        <div class="hero-slide" data-hero-slide aria-hidden="true"
+                             th:attr="data-caption=#{home.slideshow.slide3}">
+                            <img th:src="@{/images/dining-areas/window-view.jpg}" width="960" height="660"
+                                 th:alt="#{home.slideshow.slide3}">
+                        </div>
+                        <div class="hero-slide" data-hero-slide aria-hidden="true"
+                             th:attr="data-caption=#{home.slideshow.slide4}">
+                            <img th:src="@{/images/dining-areas/garden-terrace.jpg}" width="960" height="660"
+                                 th:alt="#{home.slideshow.slide4}">
+                        </div>
+                        <div class="hero-slide" data-hero-slide aria-hidden="true"
+                             th:attr="data-caption=#{home.slideshow.slide5}">
+                            <img th:src="@{/images/dining-areas/private-vip.jpg}" width="960" height="660"
+                                 th:alt="#{home.slideshow.slide5}">
+                        </div>
+                        <div class="hero-slide" data-hero-slide aria-hidden="true"
+                             th:attr="data-caption=#{home.slideshow.slide6}">
+                            <img th:src="@{/images/restaurant/about-interior.jpg}" width="960" height="660"
+                                 th:alt="#{home.slideshow.slide6}">
+                        </div>
+                    </div>
+
+                    <div class="hero-slider-controls">
+                        <button type="button" class="hero-slider-btn" data-hero-prev data-testid="hero-slider-prev"
+                                th:aria-label="#{home.slideshow.prev}" th:title="#{home.slideshow.prev}">&#10094;</button>
+                        <button type="button" class="hero-slider-btn" data-hero-pause data-testid="hero-slider-pause"
+                                aria-pressed="false"
+                                th:attr="data-label-pause=#{home.slideshow.pause},data-label-play=#{home.slideshow.play},aria-label=#{home.slideshow.pause}">
+                            <span data-pause-icon aria-hidden="true">&#10074;&#10074;</span>
+                        </button>
+                        <button type="button" class="hero-slider-btn" data-hero-next data-testid="hero-slider-next"
+                                th:aria-label="#{home.slideshow.next}" th:title="#{home.slideshow.next}">&#10095;</button>
+                    </div>
+
+                    <div class="hero-float-badge">
+                        <div class="hero-caption-group">
+                            <span class="hero-caption-title" data-hero-caption data-testid="hero-slider-caption"
+                                  th:text="#{home.slideshow.slide1}">Không gian dùng bữa hiện đại</span>
+                            <span class="hero-caption-meta">
+                                <span th:text="#{home.hero.badge.tables(${totalActiveTables})}">8 bàn đang mở phục vụ</span>
+                                · <span th:text="#{home.hero.badge.duration(${restaurant.reservationDurationMinutes})}">90 phút/lượt</span>
+                            </span>
+                        </div>
+                        <div class="hero-slider-dots" role="tablist" th:aria-label="#{home.slideshow.dots_aria}">
+                            <button type="button" class="hero-dot is-active" role="tab" aria-selected="true"
+                                    data-hero-dot data-testid="hero-slider-dot-0" aria-label="Slide 1"></button>
+                            <button type="button" class="hero-dot" role="tab" aria-selected="false"
+                                    data-hero-dot data-testid="hero-slider-dot-1" aria-label="Slide 2"></button>
+                            <button type="button" class="hero-dot" role="tab" aria-selected="false"
+                                    data-hero-dot data-testid="hero-slider-dot-2" aria-label="Slide 3"></button>
+                            <button type="button" class="hero-dot" role="tab" aria-selected="false"
+                                    data-hero-dot data-testid="hero-slider-dot-3" aria-label="Slide 4"></button>
+                            <button type="button" class="hero-dot" role="tab" aria-selected="false"
+                                    data-hero-dot data-testid="hero-slider-dot-4" aria-label="Slide 5"></button>
+                            <button type="button" class="hero-dot" role="tab" aria-selected="false"
+                                    data-hero-dot data-testid="hero-slider-dot-5" aria-label="Slide 6"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Reservation Search Panel -->
+            <div class="search-panel" id="search-availability" data-reveal>
+                <form th:action="@{/availability}" method="get" class="search-form-grid" data-testid="home-search-form">
+                    <div class="form-group">
+                        <label for="home-date" class="form-label" th:text="#{home.search.date}">Ngày dùng bữa</label>
+                        <input id="home-date" type="date" name="date" class="form-control"
+                               th:value="${defaultDate}" th:min="${minDate}" th:max="${maxDate}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="home-time" class="form-label" th:text="#{home.search.time}">Khung giờ bắt đầu</label>
+                        <select id="home-time" name="startTime" class="form-select" required>
+                            <option th:each="slot : ${timeSlots}"
+                                    th:value="${#temporals.format(slot, 'HH:mm')}"
+                                    th:text="${#temporals.format(slot, 'HH:mm')}"
+                                    th:selected="${slot == defaultTime}">18:00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="home-guests" class="form-label" th:text="#{home.search.guests}">Số khách</label>
+                        <input id="home-guests" type="number" name="guestCount" class="form-control"
+                               min="1" max="12" value="2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="home-zone" class="form-label" th:text="#{home.search.zone}">Khu vực ngồi</label>
+                        <select id="home-zone" name="zone" class="form-select">
+                            <option value="" th:text="#{home.search.all_zones}">Tất cả khu vực</option>
+                            <option th:each="z : ${zones}" th:value="${z.name()}" th:text="${z.getLocalizedName(#locale)}">Sảnh chính</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" data-testid="home-search-submit" th:text="#{home.search.submit}">Tìm bàn trống</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dining-Area Showcase -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header" data-reveal>
+                <div>
+                    <span class="section-eyebrow" th:text="#{home.zones.eyebrow}">Không gian phục vụ</span>
+                    <h2 class="section-title" th:text="#{home.zones.title}">Các khu vực bàn ăn</h2>
+                    <p class="section-subtitle" th:text="#{home.zones.subtitle}">Bốn khu vực ngồi rõ ràng phù hợp cho gặp gỡ cá nhân, gia đình hoặc tiếp khách nhóm.</p>
+                </div>
+                <a th:href="@{/tables}" class="btn btn-secondary btn-sm"><span th:text="#{home.zones.all}">Xem tất cả bàn</span> &rarr;</a>
+            </div>
+
+            <div class="grid-4">
+                <article class="card card-hover" data-tilt data-reveal th:each="zone, iter : ${zones}"
+                         th:attr="data-reveal-delay=${iter.index * 60}">
+                    <div class="card-media">
+                        <img th:src="@{${zone.defaultImageUrl}}" th:alt="${zone.getLocalizedName(#locale)}" loading="lazy" width="480" height="360">
+                        <span class="card-tag" th:text="${zone.getLocalizedName(#locale)}">Sảnh chính</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="${zone.getLocalizedName(#locale)}">Sảnh chính</h3>
+                        <p class="card-text" th:text="${zone.getLocalizedDescription(#locale)}">Mô tả khu vực.</p>
+                        <div class="card-actions">
+                            <a th:href="@{/tables(zone=${zone.name()})}" class="btn btn-outline btn-sm" th:text="#{home.zones.view_tables}">Xem bàn khu này</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Food Menu -->
+    <section class="section" th:if="${!#lists.isEmpty(featuredDishes)}">
+        <div class="container">
+            <div class="section-header" data-reveal>
+                <div>
+                    <span class="section-eyebrow" th:text="#{home.featured.eyebrow}">Thực đơn nổi bật (Dữ liệu minh họa)</span>
+                    <h2 class="section-title" th:text="#{home.featured.title}">Món ăn đặc trưng gợi ý đặt trước</h2>
+                    <p class="section-subtitle" th:text="#{home.featured.subtitle}">Chọn món trực tuyến và liên kết trực tiếp với đơn đặt bàn.</p>
+                </div>
+                <a th:href="@{/menu}" class="btn btn-primary btn-sm"><span th:text="#{home.featured.all}">Xem toàn bộ thực đơn</span> &rarr;</a>
+            </div>
+
+            <div class="grid-3">
+                <article class="card card-hover" data-tilt data-reveal th:each="dish, iter : ${featuredDishes}"
+                         th:attr="data-reveal-delay=${iter.index * 55}">
+                    <div class="card-media">
+                        <img th:src="@{${dish.imagePath}}" th:alt="${dish.getLocalizedName(#locale)}" loading="lazy" width="480" height="360">
+                        <span class="card-tag" th:text="${dish.category.getLocalizedName(#locale)}">Món chính</span>
+                        <span class="card-tag-featured" th:text="#{home.featured.badge}">Nổi bật</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="${dish.getLocalizedName(#locale)}">Tên món</h3>
+                        <div class="price-tag">
+                            <span th:text="${@fmt.vnd(dish.price, #locale)}">195.000 ₫</span>
+                        </div>
+                        <p class="card-text" th:text="${dish.getLocalizedDescription(#locale)}">Mô tả món ăn.</p>
+                        <div class="card-actions">
+                            <a th:href="@{/menu/{id}(id=${dish.id})}" class="btn btn-outline btn-sm" th:text="#{common.detail}">Chi tiết</a>
+                            <form th:action="@{/cart/add}" method="post" class="inline-form">
+                                <input type="hidden" name="menuItemId" th:value="${dish.id}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="redirectTo" value="/cart">
+                                <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.add_cart}">+ Thêm vào giỏ</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Dishes -->
+    <section class="section" th:if="${!#lists.isEmpty(popularDishes)}">
+        <div class="container">
+            <div class="section-header" data-reveal>
+                <div>
+                    <span class="section-eyebrow" th:text="#{home.popular.eyebrow}">Món ăn phổ biến</span>
+                    <h2 class="section-title" th:text="#{home.popular.title}">Lựa chọn đa dạng từ 6 nhóm món</h2>
+                </div>
+                <a th:href="@{/menu}" class="btn btn-outline btn-sm"><span th:text="#{home.popular.all}">Khám phá 30+ món</span> &rarr;</a>
+            </div>
+
+            <div class="grid-4">
+                <article class="card card-hover" data-tilt data-reveal th:each="dish, iter : ${popularDishes}"
+                         th:attr="data-reveal-delay=${iter.index * 55}">
+                    <div class="card-media">
+                        <img th:src="@{${dish.imagePath}}" th:alt="${dish.getLocalizedName(#locale)}" loading="lazy" width="480" height="360">
+                        <span class="card-tag" th:text="${dish.category.getLocalizedName(#locale)}">Danh mục</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="${dish.getLocalizedName(#locale)}">Tên món</h3>
+                        <div class="price-tag" th:text="${@fmt.vnd(dish.price, #locale)}">75.000 ₫</div>
+                        <p class="card-text" th:text="${dish.getLocalizedDescription(#locale)}">Mô tả.</p>
+                        <div class="card-actions">
+                            <a th:href="@{/menu/{id}(id=${dish.id})}" class="btn btn-outline btn-sm" th:text="#{common.detail}">Chi tiết</a>
+                            <form th:action="@{/cart/add}" method="post" class="inline-form">
+                                <input type="hidden" name="menuItemId" th:value="${dish.id}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="redirectTo" value="/menu">
+                                <button type="submit" class="btn btn-secondary btn-sm" th:text="#{common.add_cart_short}">+ Giỏ món</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4-Step Process -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header" data-reveal>
+                <div>
+                    <span class="section-eyebrow" th:text="#{home.steps.eyebrow}">Quy trình 4 bước</span>
+                    <h2 class="section-title" th:text="#{home.steps.title}">Đặt bàn, đặt món và thanh toán rõ ràng</h2>
+                </div>
+            </div>
+
+            <div class="grid-4">
+                <div class="step-card" data-reveal>
+                    <div class="step-number">01</div>
+                    <h3 class="card-title" th:text="#{home.step1.title}">Tìm bàn trống</h3>
+                    <p class="card-text mb-0" th:text="#{home.step1.desc}">Lọc bàn theo ngày, khung giờ, số lượng khách và khu vực mong muốn.</p>
+                </div>
+                <div class="step-card" data-reveal data-reveal-delay="60">
+                    <div class="step-number">02</div>
+                    <h3 class="card-title" th:text="#{home.step2.title}">Đặt bàn chống trùng</h3>
+                    <p class="card-text mb-0" th:text="#{home.step2.desc}">Khóa giao dịch an toàn đảm bảo mỗi bàn chỉ nhận một lịch hẹn mỗi khung giờ.</p>
+                </div>
+                <div class="step-card" data-reveal data-reveal-delay="120">
+                    <div class="step-number">03</div>
+                    <h3 class="card-title" th:text="#{home.step3.title}">Chọn món &amp; Thanh toán</h3>
+                    <p class="card-text mb-0" th:text="#{home.step3.desc}">Thêm món vào giỏ hàng, gắn lịch đặt bàn và thanh toán linh hoạt.</p>
+                </div>
+                <div class="step-card" data-reveal data-reveal-delay="180">
+                    <div class="step-number">04</div>
+                    <h3 class="card-title" th:text="#{home.step4.title}">Nhận thông báo tức thì</h3>
+                    <p class="card-text mb-0" th:text="#{home.step4.desc}">Nhận thông báo tự động cho xác nhận đặt bàn, đơn món và thanh toán.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Operating Hours & Demo Contact -->
+    <section class="section">
+        <div class="container">
+            <div class="card" data-reveal>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div>
+                            <span class="section-eyebrow" th:text="#{home.contact.eyebrow}">Thông tin minh họa</span>
+                            <h2 class="section-title" th:text="#{home.contact.title}">Giờ phục vụ &amp; Liên hệ hệ thống</h2>
+                            <p class="section-subtitle" th:text="#{about.policy_body}">Chính sách đặt bàn.</p>
+                            <div class="mt-2">
+                                <a th:href="@{/about}" class="btn btn-secondary btn-sm" th:text="#{home.contact.policy_btn}">Xem chi tiết quy định</a>
+                            </div>
+                        </div>
+                        <div class="detail-list">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{home.contact.location}">Địa điểm (Demo)</div>
+                                <div class="detail-item-value" th:text="#{app.location.demo}">TP. Hồ Chí Minh, Việt Nam</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{home.contact.hours}">Giờ hoạt động</div>
+                                <div class="detail-item-value"
+                                     th:text="#{home.contact.hours_daily(${#temporals.format(restaurant.openingTime, 'HH:mm')}, ${#temporals.format(restaurant.closingTime, 'HH:mm')})}">10:00 – 22:00 hàng ngày</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{home.contact.hotline}">Hotline minh họa</div>
+                                <div class="detail-item-value" th:text="#{app.phone.demo}">0000 000 000</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{home.contact.email}">Email liên hệ</div>
+                                <div class="detail-item-value" th:text="${restaurant.email}">contact@example.com</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block layout:fragment="pageScripts">
+    <script th:src="@{/js/animations/hero-slider.js}" defer></script>
+</th:block>
+</body>
+</html>

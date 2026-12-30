@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>Quản lý thực đơn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <nav th:replace="~{fragments/admin-nav :: adminSubNav}"></nav>
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Quản trị thực đơn</span>
+                    <h1 class="section-title">Quản lý danh mục &amp; món ăn</h1>
+                    <p class="section-subtitle">Thêm/sửa danh mục, cập nhật giá món (BigDecimal VNĐ), trạng thái nổi bật hoặc tạm ngưng món mà không xóa dữ liệu lịch sử.</p>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/admin}" class="btn btn-outline btn-sm">&larr; Bảng điều khiển</a>
+                    <a th:href="@{/admin/menu/categories/new}" class="btn btn-secondary btn-sm" data-testid="admin-add-category">+ Thêm danh mục</a>
+                    <a th:href="@{/admin/menu/items/new}" class="btn btn-primary btn-sm" data-testid="admin-add-dish">+ Thêm món mới</a>
+                </div>
+            </div>
+
+            <!-- Categories Table -->
+            <h2 class="section-title" style="font-size: 1.25rem; margin-bottom: 0.85rem;">Danh mục thực đơn (<span th:text="${#lists.size(categories)}">6</span>)</h2>
+            <div class="table-wrap" data-testid="admin-categories-table">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Thứ tự</th>
+                        <th>Tên danh mục</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${categories}">
+                        <td th:text="${c.displayOrder}">1</td>
+                        <td><strong th:text="${c.name}">Khai vị</strong></td>
+                        <td th:text="${c.description}">Mô tả</td>
+                        <td>
+                            <span class="badge" th:classappend="${c.active} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${c.active} ? 'Đang hiện' : 'Tạm ẩn'">Đang hiện</span>
+                        </td>
+                        <td>
+                            <div class="card-actions">
+                                <a th:href="@{/admin/menu/categories/{id}/edit(id=${c.id})}" class="btn btn-outline btn-sm">Sửa</a>
+                                <form th:action="@{/admin/menu/categories/{id}/toggle(id=${c.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:text="${c.active} ? 'Ẩn' : 'Hiện'">Ẩn</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Menu Items Table -->
+            <h2 class="section-title mt-3" style="font-size: 1.25rem; margin-bottom: 0.85rem;">Danh sách món ăn (<span th:text="${#lists.size(items)}">30</span>)</h2>
+            <div class="table-wrap" data-testid="admin-menu-items-table">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Món ăn</th>
+                        <th>Danh mục</th>
+                        <th>Giá (VNĐ)</th>
+                        <th>Trạng thái</th>
+                        <th>Nổi bật</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${items}" th:attr="data-admin-dish-id=${m.id}">
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.7rem;">
+                                <img th:src="@{${m.imagePath}}" th:alt="${m.name}" class="thumb-sm" loading="lazy">
+                                <div>
+                                    <strong th:text="${m.name}">Gỏi cuốn tôm</strong>
+                                    <div class="text-muted" style="font-size: 0.78rem; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                         th:text="${m.description}">Mô tả</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${m.category.name}">Khai vị</td>
+                        <td><strong th:text="${#numbers.formatDecimal(m.price, 0, 'POINT', 0, 'COMMA') + ' ₫'}">65.000 ₫</strong></td>
+                        <td>
+                            <span class="badge" th:classappend="${m.available} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${m.available} ? 'Còn món' : 'Tạm hết'">Còn món</span>
+                        </td>
+                        <td>
+                            <span class="badge" th:classappend="${m.featured} ? ' badge-completed' : ' badge-inactive'"
+                                  th:text="${m.featured} ? 'Nổi bật' : 'Thường'">Thường</span>
+                        </td>
+                        <td>
+                            <div class="card-actions">
+                                <a th:href="@{/admin/menu/items/{id}/edit(id=${m.id})}" class="btn btn-outline btn-sm"
+                                   th:attr="data-testid=${'admin-edit-dish-' + m.id}">Sửa</a>
+                                <form th:action="@{/admin/menu/items/{id}/toggle-available(id=${m.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:attr="data-testid=${'admin-toggle-dish-' + m.id}"
+                                            th:text="${m.available} ? 'Tạm hết' : 'Mở bán'">Tạm hết</button>
+                                </form>
+                                <form th:action="@{/admin/menu/items/{id}/toggle-featured(id=${m.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-outline btn-sm"
+                                            th:text="${m.featured} ? 'Bỏ nổi bật' : 'Nổi bật'">Nổi bật</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

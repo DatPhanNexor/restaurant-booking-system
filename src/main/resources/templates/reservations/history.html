@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{reservation.history.title}">Lịch sử đặt bàn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{nav.reservations}">Lịch bàn</span>
+                    <h1 class="section-title" th:text="#{reservation.history.heading}">Lịch đặt bàn của tôi</h1>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/orders/history}" class="btn btn-outline btn-sm" th:text="#{order.history.title}">Lịch sử đơn món</a>
+                    <a th:href="@{/reservations/new}" class="btn btn-primary btn-sm" th:text="#{home.cta.book}">Đặt bàn mới</a>
+                </div>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(reservations)}" data-testid="history-table">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{common.reservation}">Mã đặt bàn</th>
+                        <th th:text="#{common.table}">Bàn &amp; Khu vực</th>
+                        <th th:text="#{home.search.date}">Ngày &amp; Giờ</th>
+                        <th th:text="#{home.search.guests}">Số khách</th>
+                        <th th:text="#{common.status}">Trạng thái</th>
+                        <th th:text="#{common.actions}">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reservations}" th:attr="data-reservation-code=${r.reservationCode}">
+                        <td><strong th:text="${r.reservationCode}">RSV-DEMO</strong></td>
+                        <td>
+                            <div th:text="${r.diningTable.name}">Bàn Cửa Sổ 01</div>
+                            <small class="text-muted" th:text="${r.diningTable.tableCode + ' · ' + r.diningTable.zone.getLocalizedName(#locale)}">W01</small>
+                        </td>
+                        <td>
+                            <div th:text="${@fmt.date(r.reservationDate, #locale)}">30/12/2026</div>
+                            <small class="text-muted"
+                                   th:text="${#temporals.format(r.startTime, 'HH:mm') + ' – ' + #temporals.format(r.endTime, 'HH:mm')}">18:00 – 19:30</small>
+                        </td>
+                        <td th:text="${r.guestCount + ' ' + #messages.msg('common.guests_unit')}">2 khách</td>
+                        <td>
+                            <span class="badge" th:classappend="${' ' + r.status.badgeClass}"
+                                  th:text="${r.status.getDisplayName(#locale)}">Đã xác nhận</span>
+                        </td>
+                        <td>
+                            <div class="card-actions">
+                                <a th:href="@{/reservations/{id}(id=${r.id})}" class="btn btn-outline btn-sm" th:text="#{common.detail}">Chi tiết</a>
+                                <a th:if="${r.status.active}" th:href="@{/menu}" class="btn btn-secondary btn-sm" th:text="#{nav.menu}">Thực đơn</a>
+                                <form th:if="${cancellableMap[r.id]}"
+                                      th:action="@{/reservations/{id}/cancel(id=${r.id})}"
+                                      method="post" class="inline-form" data-loading-submit>
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            th:attr="data-loading-text=#{common.loading},data-testid=${'cancel-' + r.reservationCode}"
+                                            th:text="#{common.cancel}">
+                                        Hủy
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(reservations)}">
+                <h3 th:text="#{reservation.history.heading}">Lịch sử đặt bàn</h3>
+                <a th:href="@{/tables}" class="btn btn-primary" th:text="#{home.search.submit}">Tìm bàn trống</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

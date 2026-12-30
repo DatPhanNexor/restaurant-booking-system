@@ -1,0 +1,16 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.order`
+|Spring components
+|_Services_
+
+* `c.r.b.o.CartService` -- Session-backed cart storing ONLY menuItemId -> quantity. Prices and availability are NEVER trusted from session; every render and order submission fetches authoritative MenuItem prices from MySQL via MenuService.
+* `c.r.b.o.FoodOrderService` -- Authoritative backend service for food orders linked to table reservations. All prices, line totals, and order totals are calculated server-side from database MenuItem prices using BigDecimal, and historical values are frozen into FoodOrderItem snapshots.
+|Bean references
+|* `c.r.b.m.MenuService` (in Menu Catalog)
+* `c.r.b.r.ReservationService` (in Table Reservations) -- Authoritative backend service for restaurant table reservations.  Confirmation policy: - Standard online customer reservations for available tables are automatically CONFIRMED inside a pessimistically locked transaction and stage a ReservationConfirmedEvent for RabbitMQ. - PENDING status is reserved for manual/seeded hold requests; Admin approval (PENDING -> CONFIRMED) re-validates overlap under lock and emits the exact same ReservationConfirmedEvent.  Cancellation policy with linked orders & payments: - Acquires PESSIMISTIC_WRITE lock on Reservation to serialize against concurrent order submission. - Invokes registered ReservationCancellationHook beans (payment & order modules) inside the same transaction so paid orders or preparing/served orders block cancellation cleanly.
+* `c.r.b.m.OutboxService` (in Transactional Outbox & RabbitMQ Messaging) -- Public Transactional Outbox facade allowing business modules to stage domain events atomically inside their MySQL transactions and trigger RabbitMQ relay strictly after commit.
+|Aggregate roots
+|* `c.r.b.o.FoodOrder`
+|===

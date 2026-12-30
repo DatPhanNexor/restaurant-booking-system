@@ -1,0 +1,12 @@
+# Local / IntelliJ IDEA development profile (Mode B)
+# Connects to Dockerized MySQL (127.0.0.1:3307) & RabbitMQ (127.0.0.1:5672)
+# started via: docker compose -f compose.yaml -f compose.external-ports.yaml up -d restaurant-database restaurant-rabbitmq
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3307/restaurant_booking_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8}
+    username: ${DB_USERNAME:restaurant_app}
+    password: ${DB_PASSWORD:restaurant_app_2026}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}

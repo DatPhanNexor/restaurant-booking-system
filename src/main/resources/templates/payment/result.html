@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{payment.result.title}">Kết quả thanh toán</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <p><a th:href="@{/payments}">&larr; <span th:text="#{payment.history.title}">Lịch sử thanh toán</span></a></p>
+
+            <div class="card" data-testid="payment-result-card">
+                <div class="card-body">
+                    <!-- Signature / Return Callback Banner -->
+                    <div th:if="${returnView != null}"
+                         class="alert"
+                         th:classappend="${!returnView.signatureValid} ? ' alert-danger' : (${payment != null and payment.status.name() == 'PAID'} ? ' alert-success' : ' alert-info')"
+                         data-testid="vnpay-return-banner">
+                        <span th:text="${#messages.msg(returnView.statusHintKey)}">Trạng thái xác thực phản hồi thanh toán.</span>
+                    </div>
+
+                    <div th:if="${payment != null and payment.status.name() == 'PAID' and returnView == null}"
+                         class="alert alert-success" data-testid="payment-paid-banner">
+                        <img th:src="@{/animations/success-check.svg}" alt="" class="feedback-svg-badge" width="44" height="44">
+                        <span th:text="#{payment.return.confirmed_paid}">Thanh toán đã được xác nhận thành công.</span>
+                    </div>
+
+                    <div th:if="${payment != null}">
+                        <div class="section-header" style="margin-bottom: 1rem;">
+                            <div>
+                                <span class="section-eyebrow" th:text="${payment.paymentMethod.getDisplayName(#locale)}">Phương thức</span>
+                                <h1 class="section-title" th:text="#{payment.result.heading}">Trạng thái giao dịch thanh toán</h1>
+                            </div>
+                            <span class="badge"
+                                  th:classappend="${' ' + payment.status.badgeClass}"
+                                  th:text="${payment.status.getDisplayName(#locale)}"
+                                  data-testid="payment-status-badge">Chờ thanh toán</span>
+                        </div>
+
+                        <div class="detail-list">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{payment.result.ref}">Mã giao dịch</div>
+                                <div class="detail-item-value" th:text="${payment.transactionReference}" data-testid="payment-ref">PAY...</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.order}">Đơn đặt món</div>
+                                <div class="detail-item-value">
+                                    <a th:href="@{/orders/{id}(id=${payment.foodOrder.id})}"
+                                       th:text="${payment.foodOrder.orderCode}">ORD-...</a>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.amount}">Số tiền</div>
+                                <div class="detail-item-value" style="color: var(--color-primary);"
+                                     th:text="${@fmt.vnd(payment.amount, #locale)}" data-testid="payment-amount">195.000 ₫</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{payment.result.method}">Phương thức</div>
+                                <div class="detail-item-value" th:text="${payment.paymentMethod.getDisplayName(#locale)}">VNPay Sandbox</div>
+                            </div>
+                            <div class="detail-item" th:if="${payment.gatewayTransactionNumber != null}">
+                                <div class="detail-item-label" th:text="#{payment.result.gateway_no}">Mã giao dịch cổng</div>
+                                <div class="detail-item-value" th:text="${payment.gatewayTransactionNumber}">142536</div>
+                            </div>
+                            <div class="detail-item" th:if="${payment.responseCode != null}">
+                                <div class="detail-item-label" th:text="#{payment.result.response_code}">Mã phản hồi</div>
+                                <div class="detail-item-value" th:text="${payment.responseCode}">00</div>
+                            </div>
+                            <div class="detail-item" th:if="${payment.bankCode != null}">
+                                <div class="detail-item-label" th:text="#{payment.result.bank_code}">Ngân hàng</div>
+                                <div class="detail-item-value" th:text="${payment.bankCode}">NCB</div>
+                            </div>
+                            <div class="detail-item" th:if="${payment.paidAt != null}">
+                                <div class="detail-item-label" th:text="#{payment.result.paid_at}">Thời điểm xác nhận</div>
+                                <div class="detail-item-value" th:text="${@fmt.dateTime(payment.paidAt, #locale)}">29/12/2026 18:00</div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions mt-3">
+                            <a th:href="@{/orders/{id}(id=${payment.foodOrder.id})}" class="btn btn-primary" th:text="#{common.order}">Xem đơn món</a>
+                            <a th:if="${payment.status.name() != 'PAID'}"
+                               th:href="@{/orders/{id}/payment(id=${payment.foodOrder.id})}"
+                               class="btn btn-secondary" th:text="#{payment.select.heading}">Chọn lại phương thức</a>
+                            <a th:href="@{/payments}" class="btn btn-outline" th:text="#{payment.history.title}">Lịch sử thanh toán</a>
+                        </div>
+                    </div>
+
+                    <div th:if="${payment == null}" class="empty-state">
+                        <h2 th:text="#{payment.result.heading}">Không thể xác thực giao dịch</h2>
+                        <p th:text="#{app.demo.disclosure}">Dữ liệu minh họa / Sandbox.</p>
+                        <a th:href="@{/payments}" class="btn btn-primary" th:text="#{payment.history.title}">Lịch sử thanh toán</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

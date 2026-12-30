@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{about.title}">Giới thiệu &amp; Chính sách</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <span class="section-eyebrow" th:text="#{about.eyebrow}">Thông tin hệ thống minh họa</span>
+            <h1 class="section-title" th:text="#{about.heading}">Giới thiệu Hệ thống đặt bàn nhà hàng</h1>
+            <p class="section-subtitle" th:text="#{about.description}">Mô tả hệ thống.</p>
+
+            <!-- Fixed Responsive Split Layout: minmax(0, 1fr) guarantees zero image/text overlap -->
+            <div class="card mt-3" data-testid="about-feature-card">
+                <div class="about-layout" data-testid="about-layout">
+                    <div class="about-media" data-testid="about-media">
+                        <img th:src="@{/images/restaurant/about-interior.jpg}"
+                             width="800" height="533"
+                             alt="Restaurant interior dining room with neatly arranged tables"
+                             data-testid="about-image">
+                    </div>
+                    <div class="about-content" data-testid="about-content">
+                        <h2 class="card-title" th:text="#{about.policy_heading}">Chính sách đặt bàn, đặt món &amp; thanh toán</h2>
+                        <p class="card-text" th:text="#{about.policy_body}">Chính sách.</p>
+
+                        <div class="detail-list">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{about.detail.location}">Địa điểm minh họa</div>
+                                <div class="detail-item-value" th:text="#{app.location.demo}">TP. Hồ Chí Minh, Việt Nam</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{about.detail.hours}">Giờ phục vụ</div>
+                                <div class="detail-item-value"
+                                     th:text="${#temporals.format(restaurant.openingTime, 'HH:mm') + ' – ' + #temporals.format(restaurant.closingTime, 'HH:mm')}">10:00 – 22:00</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{about.detail.duration}">Thời lượng / Hạn hủy</div>
+                                <div class="detail-item-value"
+                                     th:text="#{about.detail.duration_value(${restaurant.reservationDurationMinutes}, ${restaurant.cancellationDeadlineMinutes})}">90 phút · Hủy trước ≥ 60 phút</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{about.detail.contact}">Liên hệ minh họa</div>
+                                <div class="detail-item-value" th:text="${'0000 000 000 · ' + restaurant.email}">0000 000 000 · contact@example.com</div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions mt-2">
+                            <a th:href="@{/tables}" class="btn btn-primary" data-testid="about-find-tables" th:text="#{home.search.submit}">Tìm bàn trống</a>
+                            <a th:href="@{/menu}" class="btn btn-secondary" data-testid="about-browse-menu" th:text="#{home.cta.menu}">Khám phá thực đơn</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header mt-3">
+                <div>
+                    <span class="section-eyebrow" th:text="#{about.zones.eyebrow}">4 khu vực bàn ăn</span>
+                    <h2 class="section-title" th:text="#{about.zones.heading}">Không gian phục vụ</h2>
+                </div>
+            </div>
+            <div class="grid-2">
+                <article class="card card-hover" data-tilt data-reveal th:each="zone : ${zones}">
+                    <div class="card-media">
+                        <img th:src="@{${zone.defaultImageUrl}}" th:alt="${zone.getLocalizedName(#locale)}" loading="lazy" width="640" height="480">
+                        <span class="card-tag" th:text="${zone.getLocalizedName(#locale)}">Khu vực</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="${zone.getLocalizedName(#locale)}">Tên khu</h3>
+                        <p class="card-text" th:text="${zone.getLocalizedDescription(#locale)}">Mô tả.</p>
+                        <div class="card-actions">
+                            <a th:href="@{/tables(zone=${zone.name()})}" class="btn btn-outline btn-sm" th:text="#{home.zones.view_tables}">Xem bàn tại khu này</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

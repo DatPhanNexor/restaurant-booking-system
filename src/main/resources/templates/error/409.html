@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{error.409.title}">409</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="empty-state">
+                <span class="section-eyebrow">HTTP 409</span>
+                <h1 th:text="#{error.409.heading}">Xung đột khung giờ đặt bàn</h1>
+                <p th:text="${errorDetail != null ? errorDetail : #messages.msg('error.409.desc')}">Bàn vừa được đặt.</p>
+                <a th:href="@{/tables}" class="btn btn-primary" th:text="#{home.search.submit}">Tìm bàn trống</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

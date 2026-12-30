@@ -1,0 +1,30 @@
+@startuml
+title <size:24>Authentication & User Accounts</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("RestaurantBookingSystemApplication_boundary", "RestaurantBookingSystemApplication", $tags="") {
+  Container_Boundary("RestaurantBookingSystemApplication.RestaurantBookingSystemApplication_boundary", "RestaurantBookingSystemApplication", $tags="") {
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "Shared Technical Kernel", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, "Authentication & User Accounts", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

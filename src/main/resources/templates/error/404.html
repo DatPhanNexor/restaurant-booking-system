@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{error.404.title}">404</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="empty-state">
+                <span class="section-eyebrow">HTTP 404</span>
+                <h1 th:text="#{error.404.heading}">Trang yêu cầu không tồn tại</h1>
+                <p th:text="${errorDetail != null ? errorDetail : #messages.msg('error.404.desc')}">Đường dẫn không tồn tại.</p>
+                <a th:href="@{/}" class="btn btn-primary" th:text="#{error.back_home}">Về trang chủ</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

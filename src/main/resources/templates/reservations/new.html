@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{reservation.new.title}">Đặt bàn trực tuyến</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{home.hero.badge.instant}">Xác nhận tức thì</span>
+                    <h1 class="section-title" th:text="#{reservation.new.heading}">Đặt bàn nhà hàng</h1>
+                </div>
+                <a th:href="@{/tables}" class="btn btn-outline btn-sm" th:text="#{home.cta.tables}">Xem danh sách bàn</a>
+            </div>
+
+            <div class="grid-2" style="align-items: start;">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title" th:text="#{reservation.new.heading}">Đặt bàn nhà hàng</h2>
+                        <form th:action="@{/reservations}" th:object="${reservationRequest}" method="post"
+                              class="form-stack mt-2" data-loading-submit data-testid="reservation-form">
+                            <div class="form-group">
+                                <label for="diningTableId" class="form-label" th:text="#{reservation.new.table}">Chọn bàn ăn</label>
+                                <select id="diningTableId" th:field="*{diningTableId}" class="form-select"
+                                        data-table-select data-testid="input-table" required>
+                                    <option value="">-- --</option>
+                                    <option th:each="t : ${tables}"
+                                            th:value="${t.id}"
+                                            th:attr="data-capacity=${t.capacity}"
+                                            th:text="${t.tableCode + ' — ' + t.name + ' (' + t.zone.getLocalizedName(#locale) + ', max ' + t.capacity + ')'}">
+                                        W01 — Bàn Cửa Sổ 01
+                                    </option>
+                                </select>
+                                <span class="form-hint" data-capacity-hint></span>
+                                <span class="field-error" th:if="${#fields.hasErrors('diningTableId')}" th:errors="*{diningTableId}"></span>
+                            </div>
+
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label for="reservationDate" class="form-label" th:text="#{reservation.new.date}">Ngày dùng bữa</label>
+                                    <input id="reservationDate" type="date" th:field="*{reservationDate}" class="form-control"
+                                           th:min="${minDate}" th:max="${maxDate}" data-testid="input-date" required>
+                                    <span class="field-error" th:if="${#fields.hasErrors('reservationDate')}" th:errors="*{reservationDate}"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="startTime" class="form-label" th:text="#{reservation.new.time}">Giờ bắt đầu</label>
+                                    <select id="startTime" th:field="*{startTime}" class="form-select" data-testid="input-time" required>
+                                        <option th:each="slot : ${timeSlots}"
+                                                th:value="${#temporals.format(slot, 'HH:mm')}"
+                                                th:text="${#temporals.format(slot, 'HH:mm')}">18:00</option>
+                                    </select>
+                                    <span class="form-hint" th:text="#{home.hero.badge.duration(${restaurant.reservationDurationMinutes})}">90 phút</span>
+                                    <span class="field-error" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="guestCount" class="form-label" th:text="#{reservation.new.guests}">Số lượng khách</label>
+                                <input id="guestCount" type="number" th:field="*{guestCount}" class="form-control"
+                                       min="1" max="20" data-guest-input data-testid="input-guests" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('guestCount')}" th:errors="*{guestCount}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="specialRequest" class="form-label" th:text="#{reservation.new.note}">Yêu cầu đặc biệt</label>
+                                <textarea id="specialRequest" th:field="*{specialRequest}" class="form-textarea"
+                                          data-testid="input-note"></textarea>
+                                <span class="field-error" th:if="${#fields.hasErrors('specialRequest')}" th:errors="*{specialRequest}"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block"
+                                    th:attr="data-loading-text=#{common.loading}" data-testid="reservation-submit"
+                                    th:text="#{reservation.new.submit}">
+                                Xác nhận đặt bàn
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <span class="section-eyebrow" th:text="#{footer.info}">Thông tin &amp; Chính sách</span>
+                        <h2 class="card-title" th:text="#{about.policy_heading}">Chính sách đặt bàn</h2>
+                        <p class="card-text" th:text="#{about.policy_body}">Chính sách.</p>
+
+                        <div class="demo-box mt-2" th:if="${selectedTable != null}">
+                            <strong th:text="${selectedTable.name}">Bàn</strong><br>
+                            <span th:text="${selectedTable.zone.getLocalizedName(#locale)}">Khu</span> ·
+                            <strong th:text="#{tables.capacity(${selectedTable.capacity})}">4 khách</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

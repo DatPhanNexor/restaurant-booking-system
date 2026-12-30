@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${isEdit ? 'Sửa món ăn' : 'Thêm món ăn mới'}">Quản lý món ăn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="auth-shell card" style="max-width: 660px;">
+                <div class="card-body">
+                    <span class="section-eyebrow">Quản trị thực đơn</span>
+                    <h1 class="section-title" th:text="${isEdit ? 'Cập nhật thông tin món ăn' : 'Thêm món ăn mới'}">Thêm món mới</h1>
+
+                    <form th:action="${isEdit} ? @{/admin/menu/items/{id}(id=${itemId})} : @{/admin/menu/items}"
+                          th:object="${itemForm}" method="post" class="form-stack mt-2" data-loading-submit data-testid="admin-dish-form">
+                        <div class="form-group">
+                            <label for="name" class="form-label">Tên món ăn</label>
+                            <input id="name" type="text" th:field="*{name}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="categoryId" class="form-label">Danh mục</label>
+                                <select id="categoryId" th:field="*{categoryId}" class="form-select" required>
+                                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Khai vị</option>
+                                </select>
+                                <span class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="price" class="form-label">Giá món (VNĐ — dữ liệu minh họa)</label>
+                                <input id="price" type="number" step="1000" min="1000" max="50000000" th:field="*{price}" class="form-control" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description" class="form-label">Mô tả món ăn</label>
+                            <textarea id="description" th:field="*{description}" class="form-textarea" required></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imagePath" class="form-label">Chọn ảnh món ăn (tài nguyên nội bộ an toàn)</label>
+                            <select id="imagePath" th:field="*{imagePath}" class="form-select">
+                                <option th:each="img : ${localImages}" th:value="${img}" th:text="${img}">/images/menu/...</option>
+                            </select>
+                            <span class="form-hint">Chỉ cho phép chọn ảnh từ thư mục nội bộ đã kiểm duyệt để ngăn lỗi path traversal.</span>
+                        </div>
+
+                        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                            <label style="display: flex; align-items: center; gap: 0.45rem; font-weight: 600;">
+                                <input type="checkbox" th:field="*{available}">
+                                Còn món (cho phép khách đặt)
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.45rem; font-weight: 600;">
+                                <input type="checkbox" th:field="*{featured}">
+                                Hiển thị ở mục Món nổi bật
+                            </label>
+                        </div>
+
+                        <div class="card-actions mt-1">
+                            <button type="submit" class="btn btn-primary" data-loading-text="Đang lưu..." data-testid="admin-dish-submit">
+                                <span th:text="${isEdit ? 'Lưu cập nhật' : 'Tạo món mới'}">Lưu</span>
+                            </button>
+                            <a th:href="@{/admin/menu}" class="btn btn-outline">Hủy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

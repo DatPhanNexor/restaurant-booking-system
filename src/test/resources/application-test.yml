@@ -1,0 +1,32 @@
+# Automated test profile (H2 in MySQL compatibility mode, RabbitMQ listener & outbox relay disabled by default)
+spring:
+  datasource:
+    url: jdbc:h2:mem:restaurant_booking_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    open-in-view: false
+  rabbitmq:
+    host: 127.0.0.1
+    listener:
+      simple:
+        auto-startup: false
+
+app:
+  rabbitmq:
+    outbox-relay-enabled: false
+  demo-seed:
+    enabled: false
+
+management:
+  health:
+    rabbit:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info

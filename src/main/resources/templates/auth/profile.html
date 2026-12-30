@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{profile.title}">Hồ sơ cá nhân</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{nav.profile}">Tài khoản</span>
+                    <h1 class="section-title" th:text="#{profile.heading}">Thông tin tài khoản</h1>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/payments}" class="btn btn-outline btn-sm" th:text="#{payment.history.title}">Lịch sử thanh toán</a>
+                    <a th:href="@{/reservations/history}" class="btn btn-secondary btn-sm" th:text="#{reservation.history.title}">Lịch sử đặt bàn</a>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title" th:text="#{profile.heading}">Thông tin tài khoản</h2>
+                        <form th:action="@{/profile}" th:object="${profileForm}" method="post"
+                              class="form-stack mt-2" data-loading-submit data-testid="profile-form">
+                            <div class="form-group">
+                                <label for="profile-email" class="form-label" th:text="#{auth.login.email}">Email</label>
+                                <input id="profile-email" type="email" class="form-control" th:value="${user.email}" disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fullName" class="form-label" th:text="#{auth.register.fullname}">Họ và tên</label>
+                                <input id="fullName" type="text" th:field="*{fullName}" class="form-control" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone" class="form-label" th:text="#{auth.register.phone}">Số điện thoại</label>
+                                <input id="phone" type="tel" th:field="*{phone}" class="form-control" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" th:attr="data-loading-text=#{common.loading}" th:text="#{common.save}">
+                                Lưu thay đổi
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title" th:text="#{profile.title}">Tổng quan tài khoản</h2>
+                        <div class="detail-list">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.customer}">Vai trò</div>
+                                <div class="detail-item-value" th:text="${user.role.displayName}">Khách hàng</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{nav.reservations}">Đơn đặt bàn</div>
+                                <div class="detail-item-value" th:text="${reservationCount}">0</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{nav.notifications}">Thông báo</div>
+                                <div class="detail-item-value" th:text="${unreadNotificationCount}">0</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.created_at}">Ngày tham gia</div>
+                                <div class="detail-item-value" th:text="${@fmt.dateTime(user.createdAt, #locale)}">29/12/2026</div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions mt-2">
+                            <a th:href="@{/reservations/new}" class="btn btn-primary btn-sm" th:text="#{home.cta.book}">Đặt bàn ngay</a>
+                            <a th:href="@{/notifications}" class="btn btn-outline btn-sm" th:text="#{nav.notifications}">Thông báo</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

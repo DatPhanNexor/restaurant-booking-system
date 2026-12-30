@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{notifications.title}">Thông báo của tôi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{nav.notifications}">Thông báo</span>
+                    <h1 class="section-title" th:text="#{notifications.heading}">Thông báo hệ thống</h1>
+                </div>
+
+                <form th:if="${unreadNotificationCount > 0}"
+                      th:action="@{/notifications/read-all}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-secondary btn-sm" th:text="#{notifications.mark_all}">Đánh dấu tất cả đã đọc</button>
+                </form>
+            </div>
+
+            <div class="form-stack" th:if="${!#lists.isEmpty(notifications)}" data-testid="notifications-list">
+                <article class="notification-item"
+                         th:each="n : ${notifications}"
+                         th:classappend="${n.unread} ? ' is-unread'">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                            <strong th:text="${n.title}">Xác nhận đặt bàn</strong>
+                            <span class="badge" th:classappend="${n.unread} ? ' badge-confirmed' : ' badge-inactive'"
+                                  th:text="${n.status.displayName}">Chưa đọc</span>
+                        </div>
+                        <p class="card-text mt-1 mb-0" th:text="${n.message}">Nội dung thông báo.</p>
+                        <small class="text-muted" th:text="${@fmt.dateTime(n.createdAt, #locale)}">29/12/2026 14:00</small>
+                    </div>
+
+                    <div class="card-actions">
+                        <a th:if="${n.paymentId != null}"
+                           th:href="@{/payments/{id}(id=${n.paymentId})}"
+                           class="btn btn-outline btn-sm" th:text="#{nav.payments}">Thanh toán</a>
+                        <a th:if="${n.paymentId == null and n.orderId != null}"
+                           th:href="@{/orders/{id}(id=${n.orderId})}"
+                           class="btn btn-outline btn-sm" th:text="#{common.order}">Đơn món</a>
+                        <a th:if="${n.paymentId == null and n.orderId == null and n.reservationId != null}"
+                           th:href="@{/reservations/{id}(id=${n.reservationId})}"
+                           class="btn btn-outline btn-sm" th:text="#{common.reservation}">Đơn bàn</a>
+                        <form th:if="${n.unread}" th:action="@{/notifications/{id}/read(id=${n.id})}"
+                              method="post" class="inline-form">
+                            <button type="submit" class="btn btn-secondary btn-sm" th:text="#{notifications.mark_read}">Đã đọc</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(notifications)}">
+                <h3 th:text="#{notifications.empty}">Bạn chưa có thông báo nào.</h3>
+                <a th:href="@{/reservations/new}" class="btn btn-primary" th:text="#{home.cta.book}">Đặt bàn ngay</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

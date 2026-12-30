@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{cart.title}">Giỏ món ăn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{cart.eyebrow}">Đặt món gắn lịch đặt bàn</span>
+                    <h1 class="section-title" th:text="#{cart.heading}">Giỏ món ăn của bạn</h1>
+                </div>
+                <a th:href="@{/menu}" class="btn btn-outline btn-sm">&larr; <span th:text="#{menu.detail.back}">Quay lại thực đơn</span></a>
+            </div>
+
+            <div class="cart-layout" th:if="${!cart.empty}" data-testid="cart-container">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th th:text="#{order.detail.dish}">Món ăn</th>
+                            <th th:text="#{order.detail.unit_price}">Đơn giá</th>
+                            <th th:text="#{menu.detail.quantity}">Số lượng</th>
+                            <th th:text="#{order.detail.line_total}">Thành tiền</th>
+                            <th th:text="#{cart.remove}">Xóa</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="line : ${cart.lines}" th:attr="data-cart-item-id=${line.item.id}">
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <img th:src="@{${line.item.imagePath}}" th:alt="${line.item.getLocalizedName(#locale)}" class="thumb-sm" width="64" height="48">
+                                    <div>
+                                        <a th:href="@{/menu/{id}(id=${line.item.id})}" style="font-weight: 700; color: var(--color-text);"
+                                           th:text="${line.item.getLocalizedName(#locale)}">Tên món</a>
+                                        <div class="text-muted" style="font-size: 0.8rem;" th:text="${line.item.category.getLocalizedName(#locale)}">Danh mục</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${@fmt.vnd(line.item.price, #locale)}">65.000 ₫</td>
+                            <td>
+                                <form th:action="@{/cart/update}" method="post" class="qty-control">
+                                    <input type="hidden" name="menuItemId" th:value="${line.item.id}">
+                                    <input type="number" name="quantity" th:value="${line.quantity}"
+                                           min="1" max="20" class="form-control qty-input"
+                                           th:attr="data-testid=${'cart-qty-' + line.item.id}" th:aria-label="#{menu.detail.quantity}">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:attr="data-testid=${'cart-update-' + line.item.id}" th:text="#{cart.update}">Cập nhật</button>
+                                </form>
+                            </td>
+                            <td>
+                                <strong th:text="${@fmt.vnd(line.lineTotal, #locale)}"
+                                        th:attr="data-testid=${'cart-line-total-' + line.item.id}">130.000 ₫</strong>
+                            </td>
+                            <td>
+                                <form th:action="@{/cart/remove}" method="post" class="inline-form">
+                                    <input type="hidden" name="menuItemId" th:value="${line.item.id}">
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            th:attr="data-testid=${'cart-remove-' + line.item.id}" th:text="#{cart.remove}">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title" th:text="#{cart.summary.title}">Xác nhận đơn đặt món</h2>
+
+                        <div class="detail-list" style="grid-template-columns: 1fr;">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{menu.detail.quantity}">Tổng số phần</div>
+                                <div class="detail-item-value" th:text="${cart.totalQuantity + ' ' + #messages.msg('common.items_unit')}">2 món</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{cart.summary.total}">Tổng cộng (VNĐ)</div>
+                                <div class="detail-item-value" style="color: var(--color-primary); font-size: 1.25rem;"
+                                     th:text="${@fmt.vnd(cart.totalAmount, #locale)}"
+                                     data-testid="cart-total-amount">130.000 ₫</div>
+                            </div>
+                        </div>
+
+                        <div sec:authorize="isAnonymous()" class="alert alert-info">
+                            <span>
+                                <span th:text="#{cart.summary.login_required}">Vui lòng đăng nhập để đặt món.</span>
+                                <a th:href="@{/login}" style="font-weight: 700; margin-left: 0.35rem;" th:text="#{nav.login}">Đăng nhập</a>
+                            </span>
+                        </div>
+
+                        <th:block sec:authorize="isAuthenticated()">
+                            <div th:if="${#lists.isEmpty(eligibleReservations)}" class="alert alert-danger" data-testid="no-eligible-reservations">
+                                <span>
+                                    <span th:text="#{cart.summary.no_reservation}">Chưa có đơn đặt bàn hợp lệ.</span>
+                                    <a th:href="@{/reservations/new}" style="font-weight: 700; margin-left: 0.35rem;" th:text="#{cart.summary.book_first}">Đặt bàn trước</a>
+                                </span>
+                            </div>
+
+                            <form th:if="${!#lists.isEmpty(eligibleReservations)}"
+                                  th:action="@{/orders}" method="post"
+                                  class="form-stack mt-1" data-loading-submit data-testid="order-submit-form">
+                                <input type="hidden" name="submissionToken" th:value="${submissionToken}">
+
+                                <div class="form-group">
+                                    <label for="reservationId" class="form-label" th:text="#{cart.summary.select_reservation}">Chọn đơn đặt bàn</label>
+                                    <select id="reservationId" name="reservationId" class="form-select"
+                                            data-testid="order-reservation-select" required>
+                                        <option th:each="r : ${eligibleReservations}"
+                                                th:value="${r.id}"
+                                                th:selected="${selectedReservationId != null and selectedReservationId == r.id}"
+                                                th:text="${r.reservationCode + ' — ' + r.diningTable.name + ' (' + @fmt.date(r.reservationDate, #locale) + ' ' + #temporals.format(r.startTime, 'HH:mm') + ')'}">
+                                            RSV-DEMO
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="order-note" class="form-label" th:text="#{cart.summary.note_label}">Ghi chú cho bếp</label>
+                                    <textarea id="order-note" name="note" class="form-textarea" maxlength="500"
+                                              th:placeholder="#{cart.summary.note_placeholder}"
+                                              data-testid="order-note-input"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block"
+                                        th:attr="data-loading-text=#{common.loading}" data-testid="submit-order-btn"
+                                        th:text="#{cart.summary.submit}">
+                                    Gửi đơn đặt món
+                                </button>
+                            </form>
+                        </th:block>
+
+                        <div class="demo-box mt-2" th:text="#{cart.summary.payment_note}">
+                            Thanh toán tại nhà hàng hoặc VNPay Sandbox (Dữ liệu minh họa).
+                        </div>
+
+                        <form th:action="@{/cart/clear}" method="post" class="mt-2">
+                            <button type="submit" class="btn btn-outline btn-sm btn-block" th:text="#{cart.clear}">Xóa toàn bộ giỏ</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${cart.empty}" data-testid="cart-empty-state">
+                <img th:src="@{/animations/empty-cart.svg}" alt="" class="empty-cart-illustration" width="112" height="90">
+                <h3 th:text="#{cart.empty.title}">Giỏ hàng đang trống</h3>
+                <p th:text="#{cart.empty.desc}">Khám phá thực đơn để chọn trước món ăn cho lịch đặt bàn của bạn.</p>
+                <a th:href="@{/menu}" class="btn btn-primary" th:text="#{cart.empty.cta}">Xem thực đơn</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

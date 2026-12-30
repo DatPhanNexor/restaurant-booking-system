@@ -1,0 +1,11 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.messaging`
+|Spring components
+|_Services_
+
+* `c.r.b.m.OutboxService` -- Public Transactional Outbox facade allowing business modules to stage domain events atomically inside their MySQL transactions and trigger RabbitMQ relay strictly after commit.
+|Aggregate roots
+|* `c.r.b.m.OutboxEvent`
+|===

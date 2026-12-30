@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${isEdit ? 'Chỉnh sửa bàn ăn' : 'Thêm bàn ăn mới'}">Quản lý bàn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="auth-shell card" style="max-width: 640px;">
+                <div class="card-body">
+                    <span class="section-eyebrow">Quản trị danh mục bàn</span>
+                    <h1 class="section-title" th:text="${isEdit ? 'Cập nhật thông tin bàn' : 'Thêm bàn ăn mới'}">Thêm bàn mới</h1>
+
+                    <form th:action="${isEdit} ? @{/admin/tables/{id}(id=${tableId})} : @{/admin/tables}"
+                          th:object="${tableForm}" method="post" class="form-stack mt-2" data-loading-submit>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="tableCode" class="form-label">Mã bàn</label>
+                                <input id="tableCode" type="text" th:field="*{tableCode}" class="form-control"
+                                       placeholder="Ví dụ: TABLE-09, TABLE-10" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('tableCode')}" th:errors="*{tableCode}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="capacity" class="form-label">Sức chứa tối đa (khách)</label>
+                                <input id="capacity" type="number" th:field="*{capacity}" class="form-control"
+                                       min="1" max="20" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="name" class="form-label">Tên bàn</label>
+                            <input id="name" type="text" th:field="*{name}" class="form-control"
+                                   placeholder="Ví dụ: Bàn Cửa Sổ 03" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="zone" class="form-label">Khu vực ngồi</label>
+                            <select id="zone" th:field="*{zone}" class="form-select" required>
+                                <option th:each="z : ${zones}" th:value="${z.name()}" th:text="${z.displayName}">Sảnh chính</option>
+                            </select>
+                            <span class="field-error" th:if="${#fields.hasErrors('zone')}" th:errors="*{zone}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description" class="form-label">Mô tả không gian bàn</label>
+                            <textarea id="description" th:field="*{description}" class="form-textarea" required></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imageUrl" class="form-label">Đường dẫn ảnh nội bộ (tùy chọn)</label>
+                            <input id="imageUrl" type="text" th:field="*{imageUrl}" class="form-control"
+                                   placeholder="Để trống để dùng ảnh mặc định của khu vực">
+                        </div>
+
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                            <input type="checkbox" th:field="*{active}">
+                            Đang mở cho khách đặt trực tuyến
+                        </label>
+
+                        <div class="card-actions mt-1">
+                            <button type="submit" class="btn btn-primary" data-loading-text="Đang lưu...">
+                                <span th:text="${isEdit ? 'Lưu cập nhật' : 'Tạo bàn mới'}">Lưu</span>
+                            </button>
+                            <a th:href="@{/admin/tables}" class="btn btn-outline">Hủy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.git
+.github
+.agent
+.metadata
+.settings
+.vscode
+docs
+e2e
+target
+bin
+*.zip
+*.log
+.env
+.env.*
+!.env.example

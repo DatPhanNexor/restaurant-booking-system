@@ -1,0 +1,33 @@
+@startuml
+title <size:24>Dining Tables & Availability</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("RestaurantBookingSystemApplication_boundary", "RestaurantBookingSystemApplication", $tags="") {
+  Container_Boundary("RestaurantBookingSystemApplication.RestaurantBookingSystemApplication_boundary", "RestaurantBookingSystemApplication", $tags="") {
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "Shared Technical Kernel", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.RestaurantProfileStorefront, "Restaurant Profile & Storefront", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.DiningTablesAvailability, "Dining Tables & Availability", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.RestaurantProfileStorefront, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.DiningTablesAvailability, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.DiningTablesAvailability, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.RestaurantProfileStorefront, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

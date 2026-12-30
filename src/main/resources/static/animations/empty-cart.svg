@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" width="110" height="88" role="img" aria-label="Empty dining cart">
+  <style>
+    .cloche { transform-origin: 60px 66px; animation: rbsFloat 3.2s ease-in-out infinite alternate; }
+    .steam { opacity: 0.55; animation: rbsPulse 2.4s ease-in-out infinite alternate; }
+    @keyframes rbsFloat { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+    @keyframes rbsPulse { 0% { opacity: 0.35; } 100% { opacity: 0.8; } }
+    @media (prefers-reduced-motion: reduce) { .cloche, .steam { animation: none; } }
+  </style>
+  <ellipse cx="60" cy="78" rx="44" ry="8" fill="#62C6F5" opacity="0.22"/>
+  <g class="cloche">
+    <path d="M22 64 C22 40 39 26 60 26 C81 26 98 40 98 64 Z" fill="#DDF4FF" stroke="#1689D8" stroke-width="3"/>
+    <circle cx="60" cy="21" r="5" fill="#1689D8"/>
+    <path d="M36 52 C40 40 50 35 60 35" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  </g>
+  <rect x="14" y="64" width="92" height="7" rx="3.5" fill="#1689D8"/>
+  <path class="steam" d="M46 15 Q48 10 46 6 M60 12 Q62 7 60 3 M74 15 Q76 10 74 6" fill="none" stroke="#62C6F5" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

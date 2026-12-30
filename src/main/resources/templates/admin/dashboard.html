@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{admin.dashboard.title}">Bảng điều khiển quản trị</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <nav th:replace="~{fragments/admin-nav :: adminSubNav}"></nav>
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{nav.admin}">Quản trị</span>
+                    <h1 class="section-title" th:text="#{admin.dashboard.heading}">Quản trị Hệ thống đặt bàn nhà hàng</h1>
+                </div>
+            </div>
+
+            <!-- Live MySQL KPI Metrics -->
+            <div class="grid-4" data-testid="admin-kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.total_reservations}">Tổng đặt bàn</div>
+                    <div class="kpi-value" th:text="${stats.totalReservations}">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.today_reservations}">Đặt bàn hôm nay</div>
+                    <div class="kpi-value" th:text="${stats.todayReservations}">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.active_tables}">Bàn đang mở</div>
+                    <div class="kpi-value" th:text="${stats.activeTables + ' / ' + stats.totalTables}">8 / 8</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.confirmed_reservations}">Đặt bàn đã xác nhận</div>
+                    <div class="kpi-value" th:text="${stats.confirmedReservations}">0</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.pending_orders}">Đơn món chờ xác nhận</div>
+                    <div class="kpi-value" th:text="${stats.pendingFoodOrders}">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.preparing_orders}">Đơn món đang chế biến</div>
+                    <div class="kpi-value" th:text="${stats.preparingFoodOrders}">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.served_orders}">Đơn món đã phục vụ</div>
+                    <div class="kpi-value" th:text="${stats.servedFoodOrders}">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.menu_items}">Món ăn thực đơn</div>
+                    <div class="kpi-value" th:text="${stats.availableMenuItems + ' / ' + stats.totalMenuItems}">30 / 30</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.paid_payments}">Giao dịch đã thanh toán</div>
+                    <div class="kpi-value" th:text="${stats.paidPayments}">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label" th:text="#{admin.kpi.pending_payments}">Giao dịch chờ thanh toán</div>
+                    <div class="kpi-value" th:text="${stats.pendingPayments}">0</div>
+                </div>
+            </div>
+
+            <div class="grid-2 mt-3" style="align-items: start;">
+                <!-- Recent Reservations -->
+                <div>
+                    <div class="section-header" style="margin-bottom: 0.9rem;">
+                        <h2 class="section-title" style="font-size: 1.25rem;" th:text="#{admin.nav.reservations}">Đặt bàn</h2>
+                        <a th:href="@{/admin/reservations}" class="btn btn-outline btn-sm"><span th:text="#{common.all}">Tất cả</span> &rarr;</a>
+                    </div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(recentReservations)}">
+                        <table class="data-table" style="min-width: 520px;">
+                            <thead>
+                            <tr>
+                                <th th:text="#{common.reservation}">Mã đơn</th>
+                                <th th:text="#{common.customer}">Khách hàng</th>
+                                <th th:text="#{common.table}">Bàn / Giờ</th>
+                                <th th:text="#{common.status}">Trạng thái</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="r : ${recentReservations}">
+                                <td><a th:href="@{/reservations/{id}(id=${r.id})}" style="font-weight: 700;" th:text="${r.reservationCode}">RSV-DEMO</a></td>
+                                <td th:text="${r.user.fullName}">Khách hàng</td>
+                                <td th:text="${r.diningTable.tableCode + ' · ' + @fmt.date(r.reservationDate, #locale) + ' ' + #temporals.format(r.startTime, 'HH:mm')}">W01</td>
+                                <td><span class="badge" th:classappend="${' ' + r.status.badgeClass}" th:text="${r.status.getDisplayName(#locale)}">Đã xác nhận</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recent Food Orders -->
+                <div>
+                    <div class="section-header" style="margin-bottom: 0.9rem;">
+                        <h2 class="section-title" style="font-size: 1.25rem;" th:text="#{admin.nav.orders}">Đơn món</h2>
+                        <a th:href="@{/admin/orders}" class="btn btn-outline btn-sm"><span th:text="#{common.all}">Tất cả</span> &rarr;</a>
+                    </div>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(recentOrders)}">
+                        <table class="data-table" style="min-width: 520px;">
+                            <thead>
+                            <tr>
+                                <th th:text="#{common.order}">Mã đơn món</th>
+                                <th th:text="#{common.reservation}">Đơn bàn</th>
+                                <th th:text="#{common.amount}">Tổng tiền</th>
+                                <th th:text="#{common.status}">Trạng thái</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="o : ${recentOrders}">
+                                <td><a th:href="@{/orders/{id}(id=${o.id})}" style="font-weight: 700;" th:text="${o.orderCode}">ORD-2026</a></td>
+                                <td th:text="${o.reservation.reservationCode}">RSV-DEMO</td>
+                                <td th:text="${@fmt.vnd(o.totalAmount, #locale)}">195.000 ₫</td>
+                                <td><span class="badge" th:classappend="${' ' + o.status.badgeClass}" th:text="${o.status.getDisplayName(#locale)}">Chờ xác nhận</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(recentOrders)}">
+                        <h3 th:text="#{order.history.empty.title}">Chưa có đơn đặt món</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

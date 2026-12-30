@@ -1,0 +1,19 @@
+{
+  "name": "restaurant-booking-e2e",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Playwright end-to-end regression suite and headed demonstration for Restaurant Booking System",
+  "scripts": {
+    "test": "playwright test",
+    "test:app": "playwright test tests/restaurant-booking.spec.js",
+    "test:infra": "playwright test tests/phpmyadmin.spec.js",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "demo:headed": "node demo-headed.mjs",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}

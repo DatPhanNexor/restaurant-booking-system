@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>Quản lý bàn ăn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <nav th:replace="~{fragments/admin-nav :: adminSubNav}"></nav>
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Quản trị viên</span>
+                    <h1 class="section-title">Quản lý bàn ăn nhà hàng</h1>
+                    <p class="section-subtitle">Thêm bàn mới, chỉnh sửa thông tin sức chứa hoặc bật/tắt trạng thái phục vụ từng bàn.</p>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/admin}" class="btn btn-outline btn-sm">&larr; Bảng điều khiển</a>
+                    <a th:href="@{/admin/tables/new}" class="btn btn-primary btn-sm" data-testid="admin-add-table">+ Thêm bàn mới</a>
+                </div>
+            </div>
+
+            <div class="table-wrap" data-testid="admin-tables-list">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Mã bàn</th>
+                        <th>Tên bàn</th>
+                        <th>Khu vực</th>
+                        <th>Sức chứa</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${tables}" th:attr="data-admin-table=${t.tableCode}">
+                        <td><strong th:text="${t.tableCode}">W01</strong></td>
+                        <td th:text="${t.name}">Bàn Cửa Sổ 01</td>
+                        <td th:text="${t.zone.displayName}">Cạnh cửa sổ</td>
+                        <td th:text="${t.capacity + ' khách'}">4 khách</td>
+                        <td>
+                            <span class="badge" th:classappend="${t.active} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${t.active} ? 'Đang mở' : 'Tạm ngưng'">Đang mở</span>
+                        </td>
+                        <td>
+                            <div class="card-actions">
+                                <a th:href="@{/admin/tables/{id}/edit(id=${t.id})}" class="btn btn-outline btn-sm">Sửa</a>
+                                <form th:action="@{/admin/tables/{id}/toggle(id=${t.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:text="${t.active} ? 'Tạm ngưng' : 'Mở lại'">Tạm ngưng</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="24" height="24" role="img" aria-label="Loading">
+  <style>
+    .arc { transform-origin: center; animation: rbsSpin 0.9s linear infinite; }
+    @keyframes rbsSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .arc { animation: none; } }
+  </style>
+  <circle cx="18" cy="18" r="14" fill="none" stroke="#D7EAF5" stroke-width="3.5"/>
+  <path class="arc" d="M18 4 A14 14 0 0 1 32 18" fill="none" stroke="#1689D8" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

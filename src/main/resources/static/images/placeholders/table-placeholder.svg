@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ảnh minh họa khu vực bàn">
+  <rect width="800" height="600" fill="#EBF7FF"/>
+  <rect x="200" y="250" width="400" height="36" rx="18" fill="#1689D8"/>
+  <rect x="255" y="286" width="24" height="150" rx="10" fill="#62C6F5"/>
+  <rect x="521" y="286" width="24" height="150" rx="10" fill="#62C6F5"/>
+  <circle cx="400" cy="185" r="46" fill="#FFFFFF" stroke="#1689D8" stroke-width="8"/>
+</svg>

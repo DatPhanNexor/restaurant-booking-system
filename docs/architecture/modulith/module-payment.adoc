@@ -1,0 +1,22 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.payment`
+|Spring components
+|_Services_
+
+* `c.r.b.p.PaymentService` -- Authoritative payment service for food orders (Pay at Restaurant and VNPay Sandbox).
+
+_Configuration properties_
+
+* `c.r.b.p.VnpayProperties`
+
+_Others_
+
+* `c.r.b.p.VnpayClient` -- VNPay Sandbox v2.1.0 request builder and HMAC-SHA512 signature verifier.  Follows VNPay's official v2.1.0 Java specification: - Parameters sorted in ascending ASCII key order. - Amount represented in VND * 100 as an integer string. - Hash data built as sorted key=URLEncode(value, US_ASCII) joined by '&'. - Signature computed with HmacSHA512 and verified in constant time. - Never logs or exposes the configured hashSecret.
+|Bean references
+|* `c.r.b.o.FoodOrderService` (in Food Ordering & Cart) -- Authoritative backend service for food orders linked to table reservations. All prices, line totals, and order totals are calculated server-side from database MenuItem prices using BigDecimal, and historical values are frozen into FoodOrderItem snapshots.
+* `c.r.b.m.OutboxService` (in Transactional Outbox & RabbitMQ Messaging) -- Public Transactional Outbox facade allowing business modules to stage domain events atomically inside their MySQL transactions and trigger RabbitMQ relay strictly after commit.
+|Aggregate roots
+|* `c.r.b.p.Payment`
+|===

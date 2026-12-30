@@ -1,0 +1,109 @@
+spring:
+  application:
+    name: restaurant-booking-system
+  profiles:
+    default: local
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    hikari:
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:10}
+      minimum-idle: ${HIKARI_MIN_IDLE:2}
+      connection-timeout: 15000
+      idle-timeout: 300000
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    show-sql: ${SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: ${FORMAT_SQL:false}
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+  thymeleaf:
+    encoding: UTF-8
+  rabbitmq:
+    username: ${RABBITMQ_USERNAME:restaurant_mq}
+    password: ${RABBITMQ_PASSWORD:restaurant_mq_2026}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    connection-timeout: 5s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:true}
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 500ms
+          multiplier: 2.0
+          max-interval: 4000ms
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  timezone: Asia/Ho_Chi_Minh
+  demo-seed:
+    enabled: ${DEMO_SEED_ENABLED:true}
+  rabbitmq:
+    exchange: restaurant.reservation.exchange
+    notification-queue: restaurant.reservation.notification.queue
+    routing-key: reservation.confirmed
+    order-placed-routing-key: order.placed
+    order-status-routing-key: order.status.changed
+    payment-confirmed-routing-key: payment.confirmed
+    dlx: restaurant.reservation.dlx
+    dlq: restaurant.reservation.notification.dlq
+    outbox-relay-enabled: ${OUTBOX_RELAY_ENABLED:true}
+    outbox-relay-delay-ms: ${OUTBOX_RELAY_DELAY_MS:10000}
+  vnpay:
+    enabled: ${VNPAY_ENABLED:false}
+    tmn-code: ${VNPAY_TMN_CODE:}
+    hash-secret: ${VNPAY_HASH_SECRET:}
+    payment-url: ${VNPAY_PAYMENT_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+    return-url: ${VNPAY_RETURN_URL:http://localhost:8080/payments/vnpay/return}
+    version: 2.1.0
+    command: pay
+    order-type: other
+    expire-minutes: 15
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+  health:
+    db:
+      enabled: true
+    rabbit:
+      enabled: ${MANAGEMENT_HEALTH_RABBIT_ENABLED:true}
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Restaurant Booking System
+    description: Modular monolith web application for restaurant table booking, menu ordering, and sandbox payment

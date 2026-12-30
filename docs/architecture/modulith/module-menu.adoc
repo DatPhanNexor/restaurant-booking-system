@@ -1,0 +1,12 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.menu`
+|Spring components
+|_Services_
+
+* `c.r.b.m.MenuService`
+|Aggregate roots
+|* `c.r.b.m.MenuCategory`
+* `c.r.b.m.MenuItem`
+|===

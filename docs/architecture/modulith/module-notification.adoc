@@ -1,0 +1,13 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.notification`
+|Spring components
+|_Services_
+
+* `c.r.b.n.NotificationService`
+|Bean references
+|* `c.r.b.a.AuthService` (in Authentication & User Accounts)
+|Aggregate roots
+|* `c.r.b.n.Notification`
+|===

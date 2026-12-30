@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{tables.title}">Danh sách bàn ăn &amp; Tìm bàn trống</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{tables.eyebrow}">Kiểm tra bàn trống theo thời gian thực</span>
+                    <h1 class="section-title" th:text="#{tables.heading}">Danh sách bàn ăn theo khu vực</h1>
+                </div>
+                <a th:href="@{/reservations/new}" class="btn btn-primary" th:text="#{home.cta.book}">Đặt bàn ngay</a>
+            </div>
+
+            <div class="search-panel" style="margin-top: 0; margin-bottom: 1.75rem;">
+                <form th:action="@{/availability}" method="get" class="search-form-grid" data-testid="availability-search-form">
+                    <div class="form-group">
+                        <label for="search-date" class="form-label" th:text="#{home.search.date}">Ngày dùng bữa</label>
+                        <input id="search-date" type="date" name="date" class="form-control"
+                               th:value="${selectedDate}" th:min="${minDate}" th:max="${maxDate}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="search-time" class="form-label" th:text="#{home.search.time}">Khung giờ bắt đầu</label>
+                        <select id="search-time" name="startTime" class="form-select" required>
+                            <option th:each="slot : ${timeSlots}"
+                                    th:value="${#temporals.format(slot, 'HH:mm')}"
+                                    th:text="${#temporals.format(slot, 'HH:mm')}"
+                                    th:selected="${slot == selectedTime}">18:00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="search-guests" class="form-label" th:text="#{home.search.guests}">Số khách</label>
+                        <input id="search-guests" type="number" name="guestCount" class="form-control"
+                               min="1" max="20" th:value="${selectedGuests}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="search-zone" class="form-label" th:text="#{home.search.zone}">Khu vực</label>
+                        <select id="search-zone" name="zone" class="form-select">
+                            <option value="" th:selected="${selectedZone == null}" th:text="#{home.search.all_zones}">Tất cả khu vực</option>
+                            <option th:each="z : ${zones}"
+                                    th:value="${z.name()}"
+                                    th:text="${z.getLocalizedName(#locale)}"
+                                    th:selected="${selectedZone == z}">Sảnh chính</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" data-testid="availability-submit" th:text="#{home.search.submit}">Tìm bàn trống</button>
+                </form>
+            </div>
+
+            <div class="alert alert-info" th:if="${hasSearchFilter}" data-testid="search-summary">
+                <span>
+                    <strong th:text="${#lists.size(tables)}">0</strong> ·
+                    <strong th:text="${selectedGuests}">2</strong> <span th:text="#{common.guests_unit}">khách</span> ·
+                    <strong th:text="${@fmt.date(selectedDate, #locale)}">30/12/2026</strong>
+                    <strong th:text="${#temporals.format(selectedTime, 'HH:mm')}">18:00</strong>.
+                    <a th:href="@{/tables}" style="margin-left: 0.5rem; font-weight: 700;" th:text="#{common.reset}">Đặt lại</a>
+                </span>
+            </div>
+
+            <div class="grid-3" th:if="${!#lists.isEmpty(tables)}" data-testid="tables-grid">
+                <article class="card card-hover" data-tilt th:each="item : ${tables}" th:attr="data-table-code=${item.table.tableCode}">
+                    <div class="card-media">
+                        <img th:src="@{${item.table.imageUrl}}" th:alt="${item.table.name}" loading="lazy" width="480" height="360">
+                        <span class="card-tag" th:text="${item.table.zone.getLocalizedName(#locale)}">Khu vực</span>
+                    </div>
+                    <div class="card-body">
+                        <h2 class="card-title" th:text="${item.table.name}">Bàn Cửa Sổ 01</h2>
+                        <div class="card-meta">
+                            <span><strong th:text="${item.table.tableCode}">W01</strong></span>
+                            <span th:text="#{tables.capacity(${item.table.capacity})}">Tối đa 2 khách</span>
+                        </div>
+                        <p class="card-text" th:text="${item.table.description}">Mô tả bàn.</p>
+                        <div class="card-actions">
+                            <a th:href="@{/tables/{id}(id=${item.table.id},date=${selectedDate},startTime=${#temporals.format(selectedTime, 'HH:mm')},guestCount=${selectedGuests})}"
+                               class="btn btn-outline btn-sm" th:text="#{common.detail}">Chi tiết</a>
+                            <a th:href="@{/reservations/new(tableId=${item.table.id},date=${selectedDate},startTime=${#temporals.format(selectedTime, 'HH:mm')},guestCount=${selectedGuests})}"
+                               class="btn btn-primary btn-sm"
+                               th:attr="data-testid=${'book-table-' + item.table.tableCode}" th:text="#{tables.book_this}">Đặt bàn này</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(tables)}" data-testid="tables-empty-state">
+                <h3 th:text="#{tables.empty.title}">Không tìm thấy bàn trống phù hợp</h3>
+                <p th:text="#{tables.empty.desc}">Vui lòng thử khung giờ khác, ngày khác hoặc giảm số lượng khách.</p>
+                <a th:href="@{/tables}" class="btn btn-primary" th:text="#{common.reset}">Đặt lại</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{auth.register.title}">Đăng ký tài khoản</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="auth-shell card">
+                <div class="card-body">
+                    <span class="section-eyebrow" th:text="#{auth.register.title}">Đăng ký</span>
+                    <h1 class="section-title" th:text="#{auth.register.heading}">Tạo tài khoản khách hàng</h1>
+
+                    <form th:action="@{/register}" th:object="${registerRequest}" method="post"
+                          class="form-stack mt-2" data-loading-submit data-testid="register-form">
+                        <div class="form-group">
+                            <label for="fullName" class="form-label" th:text="#{auth.register.fullname}">Họ và tên</label>
+                            <input id="fullName" type="text" th:field="*{fullName}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email" class="form-label" th:text="#{auth.login.email}">Email</label>
+                            <input id="email" type="email" th:field="*{email}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone" class="form-label" th:text="#{auth.register.phone}">Số điện thoại</label>
+                            <input id="phone" type="tel" th:field="*{phone}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password" class="form-label" th:text="#{auth.login.password}">Mật khẩu</label>
+                            <input id="password" type="password" th:field="*{password}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label" th:text="#{auth.register.confirm_password}">Xác nhận mật khẩu</label>
+                            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" class="form-control" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block"
+                                th:attr="data-loading-text=#{common.loading}" data-testid="register-submit"
+                                th:text="#{auth.register.submit}">
+                            Đăng ký tài khoản
+                        </button>
+                    </form>
+
+                    <p class="mt-2 mb-0 text-muted">
+                        <span th:text="#{auth.register.has_account}">Đã có tài khoản?</span>
+                        <a th:href="@{/login}" style="font-weight: 600;" th:text="#{nav.login}">Đăng nhập</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

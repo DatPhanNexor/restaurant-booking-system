@@ -1,0 +1,110 @@
+name: restaurant-booking-system
+
+services:
+  restaurant-database:
+    build:
+      context: .
+      dockerfile: docker/database/Dockerfile
+    image: restaurant-database:local
+    container_name: restaurant-database
+    restart: unless-stopped
+    labels:
+      com.restaurant.group: database
+      com.restaurant.role: mysql-and-phpmyadmin-local-demo
+    ports:
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8081}:80"
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-restaurant_booking_db}
+      MYSQL_USER: ${MYSQL_USER:-restaurant_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-restaurant_app_2026}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-restaurant_root_2026}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - restaurant_booking_mysql_data:/var/lib/mysql
+    networks:
+      - database-net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/restaurant-db-healthcheck.sh"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  restaurant-rabbitmq:
+    image: rabbitmq:4-management
+    container_name: restaurant-rabbitmq
+    restart: unless-stopped
+    labels:
+      com.restaurant.group: messaging
+      com.restaurant.role: async-message-broker
+    ports:
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-restaurant_mq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-restaurant_mq_2026}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - restaurant_booking_rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - messaging-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  restaurant-web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    image: restaurant-booking-system:local
+    container_name: restaurant-web
+    restart: unless-stopped
+    labels:
+      com.restaurant.group: application
+      com.restaurant.role: spring-boot-web-app
+    depends_on:
+      restaurant-database:
+        condition: service_healthy
+      restaurant-rabbitmq:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PORT: 8080
+      DB_URL: jdbc:mysql://restaurant-database:3306/${MYSQL_DATABASE:-restaurant_booking_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8
+      DB_USERNAME: ${MYSQL_USER:-restaurant_app}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-restaurant_app_2026}
+      RABBITMQ_HOST: restaurant-rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-restaurant_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-restaurant_mq_2026}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
+      DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-true}
+      VNPAY_ENABLED: ${VNPAY_ENABLED:-false}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_PAYMENT_URL: ${VNPAY_PAYMENT_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:8080/payments/vnpay/return}
+      TZ: Asia/Ho_Chi_Minh
+    networks:
+      - database-net
+      - messaging-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 35s
+
+networks:
+  database-net:
+    driver: bridge
+  messaging-net:
+    driver: bridge
+
+volumes:
+  restaurant_booking_mysql_data:
+  restaurant_booking_rabbitmq_data:

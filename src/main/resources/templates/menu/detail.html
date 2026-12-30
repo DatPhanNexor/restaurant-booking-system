@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="${item.getLocalizedName(#locale)}">Chi tiết món ăn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <p><a th:href="@{/menu}">&larr; <span th:text="#{menu.detail.back}">Quay lại thực đơn</span></a></p>
+
+            <div class="card" data-testid="menu-detail-card">
+                <div class="split-feature-layout">
+                    <div class="split-feature-media">
+                        <img th:src="@{${item.imagePath}}" th:alt="${item.getLocalizedName(#locale)}" width="640" height="480">
+                        <span class="card-tag" th:text="${item.category.getLocalizedName(#locale)}">Danh mục</span>
+                        <span class="card-tag-featured" th:if="${item.featured}" th:text="#{home.featured.badge}">Nổi bật</span>
+                    </div>
+
+                    <div class="split-feature-content">
+                        <div>
+                            <span class="badge" th:classappend="${item.orderable} ? ' badge-active' : ' badge-inactive'"
+                                  th:text="${item.orderable} ? #{common.available} : #{common.unavailable}">Còn món</span>
+                        </div>
+
+                        <h1 class="section-title mt-1" th:text="${item.getLocalizedName(#locale)}">Tên món</h1>
+                        <div class="price-tag mt-1" style="font-size: 1.45rem;">
+                            <span th:text="${@fmt.vnd(item.price, #locale)}">195.000 ₫</span>
+                        </div>
+
+                        <p class="card-text mt-1" th:text="${item.getLocalizedDescription(#locale)}">Mô tả chi tiết món ăn.</p>
+
+                        <form th:if="${item.orderable}" th:action="@{/cart/add}" method="post"
+                              class="form-stack mt-2" data-loading-submit>
+                            <input type="hidden" name="menuItemId" th:value="${item.id}">
+                            <input type="hidden" name="redirectTo" value="/cart">
+                            <div class="form-group" style="max-width: 180px;">
+                                <label for="detail-qty" class="form-label" th:text="#{menu.detail.quantity}">Số lượng</label>
+                                <input id="detail-qty" type="number" name="quantity" class="form-control"
+                                       min="1" max="20" value="1" required>
+                            </div>
+                            <div class="card-actions">
+                                <button type="submit" class="btn btn-primary" data-testid="detail-add-to-cart"
+                                        th:attr="data-loading-text=#{common.loading}" th:text="#{common.add_cart}">
+                                    + Thêm vào giỏ
+                                </button>
+                                <a th:href="@{/menu}" class="btn btn-outline" th:text="#{menu.detail.back}">Quay lại thực đơn</a>
+                            </div>
+                        </form>
+
+                        <div class="alert alert-danger mt-2" th:if="${!item.orderable}">
+                            <span th:text="#{menu.detail.unavailable_hint}">Món ăn hiện tạm ngưng phục vụ.</span>
+                        </div>
+
+                        <div class="demo-box mt-2" th:text="#{menu.detail.demo_price}">
+                            Giá minh họa (VNĐ) · Thanh toán tại nhà hàng hoặc VNPay Sandbox.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(relatedItems)}" class="mt-3">
+                <h2 class="section-title" style="font-size: 1.35rem; margin-bottom: 1rem;" th:text="#{home.popular.title}">Món liên quan</h2>
+                <div class="grid-3">
+                    <article class="card card-hover" data-tilt th:each="rel : ${relatedItems}">
+                        <div class="card-media">
+                            <img th:src="@{${rel.imagePath}}" th:alt="${rel.getLocalizedName(#locale)}" loading="lazy" width="480" height="360">
+                        </div>
+                        <div class="card-body">
+                            <h3 class="card-title" th:text="${rel.getLocalizedName(#locale)}">Món liên quan</h3>
+                            <div class="price-tag" th:text="${@fmt.vnd(rel.price, #locale)}">65.000 ₫</div>
+                            <div class="card-actions">
+                                <a th:href="@{/menu/{id}(id=${rel.id})}" class="btn btn-outline btn-sm" th:text="#{common.view_detail}">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

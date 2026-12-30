@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="flashAlerts">
+    <div th:if="${successMessage}" class="alert alert-success" role="status" data-testid="alert-success">
+        <span aria-hidden="true">&#10004;</span>
+        <span th:text="${successMessage}">Thành công</span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" data-testid="alert-error">
+        <span aria-hidden="true">&#9888;</span>
+        <span th:text="${errorMessage}">Đã xảy ra lỗi</span>
+    </div>
+    <div th:if="${infoMessage}" class="alert alert-info" role="status" data-testid="alert-info">
+        <span aria-hidden="true">&#8505;</span>
+        <span th:text="${infoMessage}">Thông tin</span>
+    </div>
+</div>
+</body>
+</html>

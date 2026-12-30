@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{payment.select.title}">Thanh toán đơn món</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <p><a th:href="@{/orders/{id}(id=${order.id})}">&larr; <span th:text="#{common.back}">Quay lại đơn món</span></a></p>
+
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{payment.select.eyebrow}">Thanh toán đơn đặt món (VNĐ · Sandbox / Demo)</span>
+                    <h1 class="section-title" th:text="#{payment.select.heading}">Chọn phương thức thanh toán</h1>
+                    <p class="section-subtitle" th:text="#{payment.select.subtitle}">
+                        Số tiền thanh toán luôn được tính trực tiếp từ đơn món đã lưu trong cơ sở dữ liệu.
+                    </p>
+                </div>
+                <a th:href="@{/payments}" class="btn btn-outline btn-sm" th:text="#{payment.history.title}">Lịch sử thanh toán</a>
+            </div>
+
+            <div class="alert alert-success" th:if="${alreadyPaid}" data-testid="payment-already-paid">
+                <img th:src="@{/animations/success-check.svg}" alt="" class="feedback-svg-badge" width="44" height="44">
+                <span th:text="#{payment.select.already_paid}">Đơn món này đã được thanh toán thành công.</span>
+            </div>
+
+            <div class="cart-layout" data-testid="payment-select-layout">
+                <!-- Left: Payment Method Options -->
+                <div class="form-stack">
+                    <!-- Option 1: Official VNPay QR Sandbox (vnp_BankCode=VNPAYQR) -->
+                    <div class="payment-option-card is-sandbox" data-testid="payment-option-vnpay">
+                        <div class="payment-method-header">
+                            <div class="payment-method-title-group">
+                                <span class="payment-icon-box" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                                        <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M21 14h-1"/><path d="M14 21v-1"/>
+                                    </svg>
+                                </span>
+                                <h2 class="card-title mb-0" th:text="#{payment.method.vnpay_sandbox}">Thanh toán VNPay QR — Sandbox</h2>
+                            </div>
+                            <span class="badge badge-preparing" th:text="#{payment.vnpay.sandbox_badge}">VNPay QR · Sandbox</span>
+                        </div>
+
+                        <p class="card-text mb-0" th:text="#{payment.method.vnpay_sandbox_desc}">
+                            Chuyển hướng tới cổng VNPay Sandbox chính thức (vnp_BankCode=VNPAYQR, chữ ký HMAC-SHA512) để hiển thị mã QR thử nghiệm. Không trừ tiền thật.
+                        </p>
+
+                        <div class="payment-spec-pills" data-testid="vnpay-qr-specs">
+                            <span class="payment-spec-pill">vnp_BankCode=VNPAYQR</span>
+                            <span class="payment-spec-pill">HMAC-SHA512</span>
+                            <span class="payment-spec-pill" th:text="#{payment.vnpay.expire_notice(${vnpayExpireMinutes != null ? vnpayExpireMinutes : 15})}">Hiệu lực 15 phút</span>
+                        </div>
+
+                        <div class="alert alert-warning mb-0" th:if="${!vnpayConfigured}" data-testid="vnpay-not-configured-notice">
+                            <span th:text="#{payment.vnpay.not_configured}">
+                                Cổng VNPay QR Sandbox hiện chưa cấu hình thông tin merchant (VNPAY_ENABLED=false).
+                            </span>
+                        </div>
+
+                        <div class="card-actions" th:if="${!alreadyPaid and order.status.name() != 'CANCELLED'}">
+                            <form th:action="@{/orders/{id}/payment(id=${order.id})}"
+                                  method="post" class="inline-form" data-loading-submit>
+                                <input type="hidden" name="paymentMethod" value="VNPAY_SANDBOX">
+                                <button type="submit"
+                                        class="btn btn-primary"
+                                        th:disabled="${!vnpayConfigured}"
+                                        th:attr="data-loading-text=#{common.loading}"
+                                        data-testid="pay-vnpay-btn"
+                                        th:text="#{payment.action.vnpay_checkout}">
+                                    Thanh toán bằng VNPay QR (Sandbox)
+                                </button>
+                            </form>
+                            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-outline btn-sm" th:text="#{common.cancel}">Hủy</a>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: Pay at Restaurant -->
+                    <div class="payment-option-card" data-testid="payment-option-restaurant">
+                        <div class="payment-method-header">
+                            <div class="payment-method-title-group">
+                                <span class="payment-icon-box" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                                    </svg>
+                                </span>
+                                <h2 class="card-title mb-0" th:text="#{payment.method.pay_at_restaurant}">Thanh toán tại nhà hàng</h2>
+                            </div>
+                            <span class="badge badge-active" th:text="#{payment.status.pending}">Demo</span>
+                        </div>
+                        <p class="card-text mb-0" th:text="#{payment.method.pay_at_restaurant_desc}">
+                            Thanh toán trực tiếp bằng tiền mặt hoặc thẻ tại quầy sau khi dùng bữa.
+                        </p>
+
+                        <form th:if="${!alreadyPaid and order.status.name() != 'CANCELLED'}"
+                              th:action="@{/orders/{id}/payment(id=${order.id})}"
+                              method="post" data-loading-submit>
+                            <input type="hidden" name="paymentMethod" value="PAY_AT_RESTAURANT">
+                            <button type="submit"
+                                    class="btn btn-secondary"
+                                    th:attr="data-loading-text=#{common.loading}"
+                                    data-testid="pay-restaurant-btn"
+                                    th:text="#{payment.action.pay_at_restaurant}">
+                                Xác nhận thanh toán tại nhà hàng
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Server-Calculated Order Summary -->
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title" th:text="#{payment.select.order_summary}">Tóm tắt đơn món</h2>
+                        <div class="detail-list" style="grid-template-columns: 1fr;">
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.order}">Đơn đặt món</div>
+                                <div class="detail-item-value" th:text="${order.orderCode}">ORD-2026</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.reservation}">Đơn đặt bàn</div>
+                                <div class="detail-item-value"
+                                     th:text="${order.reservation.reservationCode + ' · ' + order.reservation.diningTable.name}">RSV-DEMO</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{common.status}">Trạng thái đơn</div>
+                                <div class="detail-item-value">
+                                    <span class="badge" th:classappend="${' ' + order.status.badgeClass}"
+                                          th:text="${order.status.getDisplayName(#locale)}">Chờ xác nhận</span>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-item-label" th:text="#{cart.summary.total}">Tổng cộng (VNĐ)</div>
+                                <div class="detail-item-value" style="color: var(--color-primary); font-size: 1.35rem;"
+                                     th:text="${@fmt.vnd(order.totalAmount, #locale)}"
+                                     data-testid="payment-order-amount">195.000 ₫</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2" th:if="${!#lists.isEmpty(payments)}">
+                            <h3 class="form-label" th:text="#{payment.history.title}">Giao dịch trước đó</h3>
+                            <div class="form-stack mt-1">
+                                <div class="detail-item" th:each="p : ${payments}">
+                                    <div style="display: flex; justify-content: space-between; gap: 0.5rem; align-items: center;">
+                                        <a th:href="@{/payments/{id}(id=${p.id})}" style="font-weight: 700;" th:text="${p.transactionReference}">PAY...</a>
+                                        <span class="badge" th:classappend="${' ' + p.status.badgeClass}" th:text="${p.status.getDisplayName(#locale)}">Pending</span>
+                                    </div>
+                                    <small class="text-muted" th:text="${p.paymentMethod.getDisplayName(#locale) + ' · ' + @fmt.vnd(p.amount, #locale)}">Method</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

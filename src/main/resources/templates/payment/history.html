@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{payment.history.title}">Lịch sử thanh toán</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow" th:text="#{payment.select.eyebrow}">VNĐ · Sandbox / Demo</span>
+                    <h1 class="section-title" th:text="#{payment.history.heading}">Lịch sử giao dịch thanh toán</h1>
+                    <p class="section-subtitle" th:text="#{app.demo.disclosure}">Dữ liệu minh họa / Sandbox.</p>
+                </div>
+                <a th:href="@{/orders/history}" class="btn btn-secondary btn-sm" th:text="#{order.history.title}">Lịch sử đơn món</a>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(payments)}" data-testid="payment-history-table">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{payment.result.ref}">Mã giao dịch</th>
+                        <th th:text="#{common.order}">Đơn món</th>
+                        <th th:text="#{payment.result.method}">Phương thức</th>
+                        <th th:text="#{common.amount}">Số tiền</th>
+                        <th th:text="#{common.status}">Trạng thái</th>
+                        <th th:text="#{common.created_at}">Thời gian</th>
+                        <th th:text="#{common.actions}">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${payments}" th:attr="data-payment-ref=${p.transactionReference}">
+                        <td><strong th:text="${p.transactionReference}">PAY...</strong></td>
+                        <td>
+                            <a th:href="@{/orders/{id}(id=${p.foodOrder.id})}" th:text="${p.foodOrder.orderCode}">ORD-...</a>
+                            <div class="text-muted" style="font-size: 0.78rem;" th:text="${p.foodOrder.reservation.reservationCode}">RSV-...</div>
+                        </td>
+                        <td th:text="${p.paymentMethod.getDisplayName(#locale)}">VNPay Sandbox</td>
+                        <td><strong th:text="${@fmt.vnd(p.amount, #locale)}">195.000 ₫</strong></td>
+                        <td>
+                            <span class="badge" th:classappend="${' ' + p.status.badgeClass}"
+                                  th:text="${p.status.getDisplayName(#locale)}">Chờ thanh toán</span>
+                        </td>
+                        <td th:text="${@fmt.dateTime(p.createdAt, #locale)}">29/12/2026 18:00</td>
+                        <td>
+                            <a th:href="@{/payments/{id}(id=${p.id})}" class="btn btn-outline btn-sm" th:text="#{common.detail}">Chi tiết</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(payments)}" data-testid="payment-history-empty">
+                <h3 th:text="#{payment.history.empty.title}">Chưa có giao dịch thanh toán nào</h3>
+                <p th:text="#{payment.history.empty.desc}">Khi bạn đặt món và chọn phương thức thanh toán, các giao dịch sẽ hiển thị tại đây.</p>
+                <a th:href="@{/orders/history}" class="btn btn-primary" th:text="#{order.history.title}">Xem đơn đặt món</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

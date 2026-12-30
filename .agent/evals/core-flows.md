@@ -1,0 +1,12 @@
+# Evaluation Criteria — Restaurant Booking System
+
+| ID | Criterion | Verification Method | Expected Result |
+|---|---|---|---|
+| E1 | Zero invented branding, zero prohibited course text & TP. Hồ Chí Minh demo details | Repo search + live homepage/footer inspection | Zero matches for obsolete brand or course names; shows `Restaurant Booking System`, `TP. Hồ Chí Minh`, `0000 000 000`, `contact@example.com`, no tech badges in footer |
+| E2 | Zero image-text overlap across 7 viewports (`390`–`1920` px) | Playwright geometric `getBoundingClientRect()` overlap checks + screenshot inspection | Image contained inside `.about-media`, zero overlap with text/buttons, zero horizontal overflow |
+| E3 | VI / EN localization & Light / Dark / System theme | Maven MockMvc + Playwright reload persistence | Language cookie `RBS_LANG` + open-redirect protection + translated menu/validation + VND kept; `localStorage` theme + OS `prefers-color-scheme` + reduced motion safe |
+| E4 | Food menu (6 categories, 30 dishes, VI/EN) & 36 unique images | MySQL query + SHA-256 hash check + Playwright image check | 6 active categories, 30 dishes with `name_en`, 36 unique image hashes, 0 broken images |
+| E5 | Reservation-linked ordering & VNPay Sandbox v2.1.0 payment security | Maven `PaymentAndI18nTest` + `MenuAndFoodOrderServiceTest` + Playwright | Server-side `BigDecimal` totals, HMAC-SHA512 verify, Return URL display-only, IPN authoritative + idempotent + no-downgrade of `PAID`, paid-order cancellation blocked |
+| E6 | Docker Compose (`restaurant-booking-system`: 3 default containers `restaurant-web`, `restaurant-database`, `restaurant-rabbitmq` + 3 clickable HTTP web ports `8080`, `8081`, `15672`) | `docker compose up -d --build`, `docker compose ps`, Playwright UI tests on all 3 ports | 3/3 containers `Up (healthy)`, all 3 web UIs open with HTTP 200, internal MySQL `:3306` & AMQP `:5672` not exposed by default, persistent volumes preserved |
+| E7 | Real MySQL concurrency lock & RabbitMQ outbox | `.agent\scripts\test-mysql-concurrency.ps1` + live RabbitMQ API + Playwright | 1 `302` / 1 `409 Conflict`; 4 routing keys bound (`reservation.confirmed`, `order.placed`, `order.status.changed`, `payment.confirmed`), idempotent notifications |
+| E8 | Security RBAC, CSRF & ownership | MockMvc + Playwright | Customer blocked from `/admin/**` including `/admin/payments` (403) and other user's reservations/orders/payments (403); missing CSRF rejected (403) |

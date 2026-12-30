@@ -1,0 +1,46 @@
+@startuml
+title <size:24>Payments & VNPay Sandbox</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("RestaurantBookingSystemApplication_boundary", "RestaurantBookingSystemApplication", $tags="") {
+  Container_Boundary("RestaurantBookingSystemApplication.RestaurantBookingSystemApplication_boundary", "RestaurantBookingSystemApplication", $tags="") {
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.FoodOrderingCart, "Food Ordering & Cart", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.PaymentsVNPaySandbox, "Payments & VNPay Sandbox", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TransactionalOutboxRabbitMQMessaging, "Transactional Outbox & RabbitMQ Messaging", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "Shared Technical Kernel", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, "Authentication & User Accounts", $techn="Module", $descr="", $tags="", $link="")
+    Component(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TableReservations, "Table Reservations", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TableReservations, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TableReservations, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, "uses", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TableReservations, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TransactionalOutboxRabbitMQMessaging, "uses", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.FoodOrderingCart, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.FoodOrderingCart, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.FoodOrderingCart, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TableReservations, "uses", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.FoodOrderingCart, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TransactionalOutboxRabbitMQMessaging, "uses", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.PaymentsVNPaySandbox, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.SharedTechnicalKernel, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.PaymentsVNPaySandbox, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.AuthenticationUserAccounts, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.PaymentsVNPaySandbox, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TableReservations, "depends on", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.PaymentsVNPaySandbox, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.FoodOrderingCart, "uses", $techn="", $tags="", $link="")
+Rel(RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.PaymentsVNPaySandbox, RestaurantBookingSystemApplication.RestaurantBookingSystemApplication.TransactionalOutboxRabbitMQMessaging, "uses", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

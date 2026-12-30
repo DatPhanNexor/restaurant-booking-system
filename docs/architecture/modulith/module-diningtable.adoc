@@ -1,0 +1,13 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.restaurant.booking.diningtable`
+|Spring components
+|_Services_
+
+* `c.r.b.d.DiningTableService`
+|Bean references
+|* `c.r.b.r.RestaurantService` (in Restaurant Profile & Storefront)
+|Aggregate roots
+|* `c.r.b.d.DiningTable`
+|===

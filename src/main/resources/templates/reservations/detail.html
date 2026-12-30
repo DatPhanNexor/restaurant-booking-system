@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html th:lang="${currentLang}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title th:text="#{reservation.detail.title}">Chi tiết đơn đặt bàn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <p><a th:href="@{/reservations/history}">&larr; <span th:text="#{reservation.history.title}">Lịch sử đặt bàn</span></a></p>
+
+            <div class="card" data-testid="reservation-detail-card">
+                <div class="card-body">
+                    <div class="section-header" style="margin-bottom: 1rem;">
+                        <div>
+                            <span class="section-eyebrow" th:text="#{reservation.detail.title}">Chi tiết đơn đặt bàn</span>
+                            <h1 class="section-title">
+                                <span th:text="${reservation.reservationCode}" data-testid="reservation-code">RSV-2026</span>
+                            </h1>
+                        </div>
+                        <span class="badge" th:classappend="${' ' + reservation.status.badgeClass}"
+                              th:text="${reservation.status.getDisplayName(#locale)}" data-testid="reservation-status">Đã xác nhận</span>
+                    </div>
+
+                    <div class="alert alert-success" th:if="${justCreated}" data-testid="reservation-created-banner">
+                        <img th:src="@{/animations/success-check.svg}" alt="" class="feedback-svg-badge" width="44" height="44">
+                        <span th:text="#{home.hero.badge.instant}">Đặt bàn thành công!</span>
+                    </div>
+
+                    <div class="detail-list">
+                        <div class="detail-item">
+                            <div class="detail-item-label" th:text="#{common.customer}">Khách hàng</div>
+                            <div class="detail-item-value" th:text="${reservation.user.fullName}">Khách hàng 01</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-label" th:text="#{common.table}">Bàn ăn</div>
+                            <div class="detail-item-value"
+                                 th:text="${reservation.diningTable.name + ' (' + reservation.diningTable.tableCode + ')'}">Bàn Cửa Sổ 01</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-label" th:text="#{home.search.zone}">Khu vực</div>
+                            <div class="detail-item-value" th:text="${reservation.diningTable.zone.getLocalizedName(#locale)}">Cạnh cửa sổ</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-label" th:text="#{home.search.guests}">Số lượng khách</div>
+                            <div class="detail-item-value" th:text="${reservation.guestCount + ' ' + #messages.msg('common.guests_unit')}">2 khách</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-label" th:text="#{home.search.date}">Ngày dùng bữa</div>
+                            <div class="detail-item-value" th:text="${@fmt.date(reservation.reservationDate, #locale)}">30/12/2026</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-item-label" th:text="#{home.search.time}">Khung giờ</div>
+                            <div class="detail-item-value"
+                                 th:text="${#temporals.format(reservation.startTime, 'HH:mm') + ' – ' + #temporals.format(reservation.endTime, 'HH:mm')}">18:00 – 19:30</div>
+                        </div>
+                    </div>
+
+                    <div class="demo-box" th:if="${reservation.specialRequest != null}">
+                        <strong th:text="#{common.note}">Ghi chú</strong>: <span th:text="${reservation.specialRequest}">Ghi chú</span>
+                    </div>
+
+                    <div class="alert alert-danger mt-2" th:if="${reservation.cancellationReason != null}">
+                        <span th:text="${reservation.cancellationReason}">Lý do</span>
+                    </div>
+
+                    <div class="mt-3" th:if="${!#lists.isEmpty(linkedOrders)}">
+                        <h2 class="card-title" th:text="#{nav.orders}">Đơn đặt món</h2>
+                        <div class="table-wrap mt-1">
+                            <table class="data-table">
+                                <thead>
+                                <tr>
+                                    <th th:text="#{common.order}">Mã đơn món</th>
+                                    <th th:text="#{common.amount}">Tổng tiền</th>
+                                    <th th:text="#{common.status}">Trạng thái</th>
+                                    <th th:text="#{common.actions}">Thao tác</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="o : ${linkedOrders}">
+                                    <td><strong th:text="${o.orderCode}">ORD-2026</strong></td>
+                                    <td th:text="${@fmt.vnd(o.totalAmount, #locale)}">195.000 ₫</td>
+                                    <td><span class="badge" th:classappend="${' ' + o.status.badgeClass}" th:text="${o.status.getDisplayName(#locale)}">Chờ xác nhận</span></td>
+                                    <td>
+                                        <div class="card-actions">
+                                            <a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-outline btn-sm" th:text="#{common.detail}">Chi tiết</a>
+                                            <a th:if="${o.status.name() != 'CANCELLED'}" th:href="@{/orders/{id}/payment(id=${o.id})}" class="btn btn-primary btn-sm" th:text="#{nav.payments}">Thanh toán</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card-actions mt-3">
+                        <a th:if="${canOrderFood}" th:href="@{/menu}" class="btn btn-primary" data-testid="reservation-order-food-btn" th:text="#{reservation.detail.order_food}">
+                            Đặt món cho bàn này
+                        </a>
+                        <a th:href="@{/reservations/history}" class="btn btn-secondary" th:text="#{reservation.history.title}">Lịch sử đặt bàn</a>
+                        <a th:href="@{/notifications}" class="btn btn-outline" data-testid="go-to-notifications" th:text="#{nav.notifications}">Thông báo</a>
+
+                        <form th:if="${canCancel}"
+                              th:action="@{/reservations/{id}/cancel(id=${reservation.id})}"
+                              method="post" class="inline-form" data-loading-submit>
+                            <input type="hidden" name="redirectTo" value="detail">
+                            <button type="submit" class="btn btn-danger"
+                                    th:attr="data-loading-text=#{common.loading}" data-testid="cancel-reservation-btn"
+                                    th:text="#{reservation.detail.cancel}">
+                                Hủy đơn đặt bàn
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

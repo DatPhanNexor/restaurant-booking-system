@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/base}">
+<head>
+    <title>Quản lý đơn đặt bàn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <section class="section">
+        <div class="container">
+            <nav th:replace="~{fragments/admin-nav :: adminSubNav}"></nav>
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Quản trị viên</span>
+                    <h1 class="section-title">Quản lý đơn đặt bàn</h1>
+                    <p class="section-subtitle">Tìm kiếm, lọc và cập nhật trạng thái đặt bàn theo đúng máy trạng thái quy định.</p>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/admin}" class="btn btn-outline btn-sm">&larr; Bảng điều khiển</a>
+                    <a th:href="@{/admin/orders}" class="btn btn-secondary btn-sm">Quản lý đơn món</a>
+                </div>
+            </div>
+
+            <div class="filter-pills">
+                <a th:href="@{/admin/reservations(q=${keyword})}" class="filter-pill"
+                   th:classappend="${selectedStatus == null} ? ' is-active'">Tất cả</a>
+                <a th:each="st : ${statuses}"
+                   th:href="@{/admin/reservations(status=${st.name()}, q=${keyword})}"
+                   class="filter-pill"
+                   th:classappend="${selectedStatus == st} ? ' is-active'"
+                   th:text="${st.displayName}">Trạng thái</a>
+            </div>
+
+            <form th:action="@{/admin/reservations}" method="get" class="search-panel" style="margin-top: 0; margin-bottom: 1.25rem; padding: 0.9rem;">
+                <input type="hidden" name="status" th:if="${selectedStatus != null}" th:value="${selectedStatus.name()}">
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    <input type="search" name="q" th:value="${keyword}" class="form-control" style="flex: 1; min-width: 220px;"
+                           placeholder="Tìm theo mã đặt bàn (RSV-...), tên khách hoặc email...">
+                    <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+                    <a th:if="${!#strings.isEmpty(keyword)}" th:href="@{/admin/reservations}" class="btn btn-outline btn-sm">Xóa lọc</a>
+                </div>
+            </form>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(reservations)}" data-testid="admin-reservations-table">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Bàn &amp; Khu vực</th>
+                        <th>Thời gian</th>
+                        <th>Khách</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác quản trị</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reservations}" th:attr="data-admin-code=${r.reservationCode}">
+                        <td><a th:href="@{/reservations/{id}(id=${r.id})}" style="font-weight: 700;" th:text="${r.reservationCode}">RSV-DEMO</a></td>
+                        <td>
+                            <div th:text="${r.user.fullName}">Khách</div>
+                            <small class="text-muted" th:text="${r.user.email}">email</small>
+                        </td>
+                        <td>
+                            <div th:text="${r.diningTable.name}">Bàn</div>
+                            <small class="text-muted" th:text="${r.diningTable.tableCode + ' · ' + r.diningTable.zone.displayName}">W01</small>
+                        </td>
+                        <td>
+                            <div th:text="${#temporals.format(r.reservationDate, 'dd/MM/yyyy')}">30/12/2026</div>
+                            <small class="text-muted"
+                                   th:text="${#temporals.format(r.startTime, 'HH:mm') + ' – ' + #temporals.format(r.endTime, 'HH:mm')}">18:00</small>
+                        </td>
+                        <td th:text="${r.guestCount}">2</td>
+                        <td>
+                            <span class="badge" th:classappend="${' ' + r.status.badgeClass}"
+                                  th:text="${r.status.displayName}">Trạng thái</span>
+                        </td>
+                        <td>
+                            <div class="card-actions">
+                                <form th:if="${r.status.name() == 'PENDING'}"
+                                      th:action="@{/admin/reservations/{id}/confirm(id=${r.id})}"
+                                      method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-success btn-sm"
+                                            th:attr="data-testid=${'admin-confirm-' + r.reservationCode}">Xác nhận</button>
+                                </form>
+
+                                <form th:if="${r.status.name() == 'CONFIRMED'}"
+                                      th:action="@{/admin/reservations/{id}/complete(id=${r.id})}"
+                                      method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:attr="data-testid=${'admin-complete-' + r.reservationCode}">Hoàn thành</button>
+                                </form>
+
+                                <form th:if="${r.status.active}"
+                                      th:action="@{/admin/reservations/{id}/cancel(id=${r.id})}"
+                                      method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            th:attr="data-testid=${'admin-cancel-' + r.reservationCode}">Hủy / Từ chối</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(reservations)}">
+                <h3>Không có đơn đặt bàn trong bộ lọc này</h3>
+                <p>Hãy chuyển sang mục "Tất cả" hoặc xóa từ khóa tìm kiếm để xem đầy đủ danh sách.</p>
+                <a th:href="@{/admin/reservations}" class="btn btn-primary">Xem tất cả đơn</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Optional override to publish internal MySQL (3307->3306) and RabbitMQ AMQP (5672->5672)
+# to localhost ONLY when using external desktop clients (e.g., MySQL Workbench, DBeaver)
+# or running Spring Boot directly outside Docker.
+#
+# Usage:
+#   docker compose -f compose.yaml -f compose.external-ports.yaml up -d
+#
+# Default `docker compose up -d --build` does NOT load this file so Docker Desktop
+# displays strictly the three clickable HTTP web ports (8080, 8081, 15672).
+
+services:
+  restaurant-database:
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
+  restaurant-rabbitmq:
+    ports:
+      - "127.0.0.1:${RABBITMQ_AMQP_PORT:-5672}:5672"
